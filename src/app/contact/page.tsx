@@ -72,6 +72,15 @@ export default function ContactPage() {
                   </a>
                 ))}
               </div>
+
+              <div className="mt-6 rounded-2xl border border-white/8 bg-surface/40 px-5 py-4">
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Regional Hubs & SLA
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                  Singapore & Ho Chi Minh City • Average response under 2 hours for Pro & Institutional clients.
+                </p>
+              </div>
             </Reveal>
           </div>
         </div>

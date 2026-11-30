@@ -50,8 +50,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Visualizing multi-asset volatility bands and automated rebalancing inside FinanceFlow.',
     author: {
-      name: 'Alex Turner',
-      role: 'Head of Operations',
+      name: 'Marcus Lindqvist',
+      role: 'Chief Executive Officer',
       avatar: '/img/avt-author.jpg',
     },
     intro:
@@ -101,8 +101,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'On-chain capital inflows and institutional custody adoption metrics compiled by FinanceFlow Research.',
     author: {
-      name: 'Arlene McCoy',
-      role: 'Senior Market Strategist',
+      name: 'Rachel Tan',
+      role: 'Head of Market Research',
       avatar: '/img/avt-author-1.jpg',
     },
     intro:
@@ -145,8 +145,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Modern fintech stacks unify real-time settlement, security, and delightful consumer interfaces.',
     author: {
-      name: 'Jerome Bell',
-      role: 'Fintech Architect',
+      name: 'David Park',
+      role: 'Chief Security Officer',
       avatar: '/img/avt-author-2.jpg',
     },
     intro:
@@ -189,8 +189,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Using exchange flow metrics and active address growth to evaluate network fundamentals.',
     author: {
-      name: 'Floyd Miles',
-      role: 'On-Chain Analyst',
+      name: 'Kenji Sato',
+      role: 'Lead On-Chain Analyst',
       avatar: '/img/avt-author-3.jpg',
     },
     intro:
@@ -231,10 +231,10 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/post-01.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'Image courtesy of FinanceFlow, your trusted source for financial insights and updates.',
+      'Proof-of-Stake energy benchmarks and ESG-aligned digital asset allocation inside FinanceFlow.',
     author: {
-      name: 'Eleanor Pena',
-      role: 'ESG Research Lead',
+      name: 'Elena Morales',
+      role: 'ESG & Protocol Strategist',
       avatar: '/img/avt-author-6.jpg',
     },
     intro:
@@ -277,8 +277,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Comparing global M2 liquidity trends against digital asset performance cycles.',
     author: {
-      name: 'Theresa Webb',
-      role: 'Macro Economist',
+      name: 'Claire Lind',
+      role: 'Macro & Liquidity Strategist',
       avatar: '/img/avt-author-5.jpg',
     },
     intro:
@@ -321,8 +321,8 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Core-satellite portfolio breakdown designed for balanced growth and downside protection.',
     author: {
-      name: 'Jenny Wilson',
-      role: 'Portfolio Strategist',
+      name: 'Hannah Nguyen',
+      role: 'Co-Founder & Head of Product',
       avatar: '/img/avt-author-4.jpg',
     },
     intro:
@@ -365,9 +365,9 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'Multi-layered security verification workflow inside the FinanceFlow mobile app.',
     author: {
-      name: 'Arlene McCoy',
-      role: 'Senior Market Strategist',
-      avatar: '/img/avt-author-1.jpg',
+      name: 'David Park',
+      role: 'Chief Security Officer',
+      avatar: '/img/avt-operations.jpg',
     },
     intro:
       'Owning digital assets puts real financial sovereignty in your hands. Pair FinanceFlow’s 256-bit encryption and MPC security engine with smart personal security hygiene to keep your accounts fortress-safe.',
@@ -409,9 +409,9 @@ export const BLOG_POSTS: BlogPost[] = [
     inlineCaption:
       'FinanceFlow Mobile 3.0 delivers 60fps interactive charts and single-tap token swaps.',
     author: {
-      name: 'Alex Turner',
-      role: 'Head of Operations',
-      avatar: '/img/avt-author.jpg',
+      name: 'Hannah Nguyen',
+      role: 'Co-Founder & Head of Product',
+      avatar: '/img/avt-author-4.jpg',
     },
     intro:
       'We rebuilt the FinanceFlow mobile experience from the ground up for speed, clarity, and effortless one-handed control. Whether you are checking portfolio PnL on the go or executing a limit order during breaking news, Mobile 3.0 responds instantaneously.',

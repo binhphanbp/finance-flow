@@ -1,0 +1,7 @@
+<svg width="184" height="32" viewBox="0 0 184 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="5" width="10" height="10" rx="2.5" fill="#0328EE"/>
+  <rect x="14" y="5" width="10" height="10" rx="2.5" fill="white" fill-opacity="0.35"/>
+  <rect x="2" y="17" width="10" height="10" rx="2.5" fill="white" fill-opacity="0.35"/>
+  <rect x="14" y="17" width="10" height="10" rx="2.5" fill="white"/>
+  <text x="35" y="22.5" fill="white" font-family="DM Sans, Inter, system-ui, -apple-system, sans-serif" font-size="19" font-weight="700" letter-spacing="-0.4">BlockLedger</text>
+</svg>

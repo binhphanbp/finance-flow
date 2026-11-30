@@ -1,45 +1,62 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CORE_VALUES, TEAM_MEMBERS, TIMELINE_MILESTONES } from '@/data/content';
+import { COMPANY_CREDENTIALS } from '@/data/site';
 import { InvestorsStrip } from '@/components/shared/investors-strip';
 import { Reveal, StaggerContainer, StaggerItem } from '@/components/ui/motion';
 
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Discover FinanceFlow’s mission, core values, timeline, and leadership team shaping accessible, transparent digital finance worldwide.',
+    'Discover FinanceFlow’s mission, security architecture, milestones from 2021 to 2026, and leadership team shaping accessible digital finance.',
 };
 
 export default function AboutPage() {
   return (
     <div className="pt-[124px] md:pt-[160px]">
       {/* Page Intro */}
-      <section className="relative pb-16 md:pb-24">
+      <section className="relative pb-12 md:pb-20">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/20 blur-[130px]"
+          className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/16 blur-[130px]"
         />
         <div className="ff-container">
-          <Reveal className="mx-auto max-w-[650px] text-center">
-            <h1 className="ff-h1 text-white">About Finance Flow</h1>
+          <Reveal className="mx-auto max-w-[660px] text-center">
+            <h1 className="ff-h1 text-white">About FinanceFlow</h1>
             <p className="mt-5 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
-              FinanceFlow is built on transparency, community-driven innovation,
-              worldwide accessibility, and open-source collaboration—empowering
-              millions to participate confidently in digital finance.
+              Built by payments infrastructure and security engineers to bridge
+              institutional MPC custody with fast, intuitive portfolio tools for
+              everyday and professional crypto investors.
             </p>
+          </Reveal>
+
+          {/* Company & Compliance Credentials Bar */}
+          <Reveal delay={0.08} className="mt-14">
+            <div className="grid grid-cols-2 gap-6 border-y border-white/10 py-8 md:grid-cols-4">
+              {COMPANY_CREDENTIALS.map((cred) => (
+                <div key={cred.label} className="text-center">
+                  <p className="text-xl font-bold text-white md:text-2xl">
+                    {cred.value}
+                  </p>
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                    {cred.label}
+                  </p>
+                </div>
+              ))}
+            </div>
           </Reveal>
         </div>
       </section>
 
-      {/* What Drives Finance Flow */}
+      {/* What Drives FinanceFlow */}
       <section className="py-12 md:py-20">
         <div className="ff-container">
           <Reveal>
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-              <h2 className="ff-h2 text-white">What drives Finance Flow?</h2>
+              <h2 className="ff-h2 text-white">What drives FinanceFlow?</h2>
               <p className="max-w-[496px] text-[16px] leading-relaxed text-ink-muted md:text-[18px]">
-                FinanceFlow is guided by four core principles that shape our
-                engineering, security architecture, and community culture.
+                Four operating principles that guide our custody engineering,
+                fee structure, and client transparency.
               </p>
             </div>
           </Reveal>
@@ -196,8 +213,11 @@ export default function AboutPage() {
                     <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
                       {member.name}
                     </h3>
-                    <p className="mt-1 text-[14px] uppercase tracking-[0.08em] text-ink-muted">
+                    <p className="mt-1 text-[13px] font-bold uppercase tracking-[0.08em] text-blue-300">
                       {member.role}
+                    </p>
+                    <p className="mt-3 text-[14px] leading-relaxed text-ink-muted">
+                      {member.bio}
                     </p>
                   </div>
                 </div>

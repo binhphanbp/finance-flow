@@ -10,9 +10,9 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 const PLAN_SUBJECTS: Record<string, string> = {
-  basic: 'Inquiry about the Basic Plan ($150/mo)',
-  pro: 'Inquiry about the Pro Plan ($200/mo)',
-  expert: 'Inquiry about the Expert Plan ($320/mo)',
+  starter: 'Question about the Starter Plan ($0/mo)',
+  pro: 'Inquiry about the Pro Plan ($29/mo)',
+  institutional: 'Inquiry about the Institutional Plan ($99/mo)',
 };
 
 export function ContactForm() {
@@ -133,7 +133,7 @@ export function ContactForm() {
             id="email"
             type="email"
             autoComplete="email"
-            placeholder="email@example.com"
+            placeholder="name@company.com"
             aria-invalid={Boolean(errors.email)}
             {...register('email')}
             className={cn(

@@ -15,6 +15,7 @@ import {
 import { calculateTradeSummary } from '@/lib/finance';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
 import { TokenAvatar } from '@/components/tokens/tokens-table';
+import { AssetPicker } from '@/components/portfolio/asset-picker';
 import { cn } from '@/lib/utils';
 
 const CASH_COLOR = '#33417a';
@@ -458,31 +459,18 @@ export function PortfolioDashboard() {
 
               <form onSubmit={handleOrder} className="mt-5 space-y-4">
                 <div>
-                  <label
-                    htmlFor="portfolio-token-select"
-                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-subtle"
-                  >
+                  <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-subtle">
                     Select Asset
-                  </label>
-                  <select
-                    id="portfolio-token-select"
-                    value={selectedToken.id}
-                    onChange={(e) => {
-                      setSelectedTokenId(e.target.value);
+                  </span>
+                  <AssetPicker
+                    tokens={tokens}
+                    selected={selectedToken}
+                    onSelect={(id) => {
+                      setSelectedTokenId(id);
                       setFeedback(null);
                     }}
-                    className="h-[52px] w-full rounded-2xl border border-white/12 bg-canvas px-4 text-sm font-bold text-white outline-none focus:border-brand cursor-pointer"
-                  >
-                    {tokens.map((t) => (
-                      <option
-                        key={t.id}
-                        value={t.id}
-                        className="bg-canvas text-white"
-                      >
-                        {t.name} ({t.symbol}) — {formatPrice(t.price)}
-                      </option>
-                    ))}
-                  </select>
+                    formatPrice={formatPrice}
+                  />
                 </div>
 
                 <div>

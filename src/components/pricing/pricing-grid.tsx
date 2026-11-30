@@ -78,16 +78,24 @@ export function PricingGrid() {
                       ${price}
                     </span>
                     <span className="text-sm font-medium uppercase tracking-wider text-ink-subtle">
-                      / month
+                      {price === 0 ? '/ forever' : '/ month'}
                     </span>
                   </div>
 
-                  {annual ? (
+                  {price === 0 ? (
+                    <p className="mt-1.5 text-xs font-medium text-ink-subtle">
+                      Free forever • No credit card required
+                    </p>
+                  ) : annual ? (
                     <p className="tabular-nums mt-1.5 text-xs font-medium text-emerald-400">
                       Billed ${price * 12} annually (save $
                       {(tier.monthlyPrice - tier.annualPrice) * 12}/yr)
                     </p>
-                  ) : null}
+                  ) : (
+                    <p className="mt-1.5 text-xs font-medium text-ink-subtle">
+                      Billed monthly • Cancel anytime
+                    </p>
+                  )}
 
                   <p className="mt-4 text-[16px] leading-[1.65] text-ink-muted">
                     {tier.description}
@@ -115,11 +123,8 @@ export function PricingGrid() {
                 </div>
 
                 <div className="mt-10">
-                  <LinkButton
-                    href={`/contact?plan=${tier.id}`}
-                    className="w-full"
-                  >
-                    Contact Us
+                  <LinkButton href={tier.ctaHref} className="w-full">
+                    {tier.ctaLabel}
                   </LinkButton>
                 </div>
               </div>

@@ -15,7 +15,7 @@ export default function HomePage() {
     <>
       <HeroSection />
       <LiveMarketTicker />
-      <InvestorsStrip description="Finance Flow has been featured on" />
+      <InvestorsStrip description="FinanceFlow has been featured on" />
       <PortfolioSection />
       <EarnSection />
       <StakingCalculatorSection />

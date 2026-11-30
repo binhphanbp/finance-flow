@@ -8,9 +8,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import { AppleIcon, PlayStoreIcon } from '@/components/ui/icons';
+import { SITE_CONFIG } from '@/data/site';
 
 type PlatformTab = 'ios' | 'android';
 
@@ -62,10 +64,7 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
   }, [open]);
 
   const handleCopyInstallLink = async (target: PlatformTab) => {
-    const url =
-      target === 'ios'
-        ? 'https://finance-flow.vercel.app/#download-ios'
-        : 'https://finance-flow.vercel.app/#download-android';
+    const url = `${SITE_CONFIG.url}/?platform=${target}`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedPlatform(target);
@@ -210,12 +209,12 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
                   </p>
                   <p className="mt-1 text-sm text-ink-muted">
                     {platform === 'ios'
-                      ? 'Requires iOS 16.0 or later • Rated 4.9★ on App Store'
-                      : 'Requires Android 11 or later • Rated 4.9★ on Play Store'}
+                      ? 'v3.2 • Requires iOS 17+ • Face ID passkey sign-in'
+                      : 'v3.2 • Requires Android 12+ • Biometric passkeys'}
                   </p>
                   <div className="mt-3 flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-300 sm:justify-start">
                     <ShieldCheck className="h-4 w-4 shrink-0" />
-                    <span>256-bit encrypted • Audited MPC wallet</span>
+                    <span>SOC 2 Type II • 256-bit MPC custody</span>
                   </div>
                 </div>
               </div>
@@ -224,25 +223,33 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => handleCopyInstallLink(platform)}
-                  className="flex h-14 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-6 text-sm font-bold uppercase tracking-widest text-white transition-all hover:bg-white hover:text-brand cursor-pointer"
+                  className="flex h-13 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-5 text-xs font-bold uppercase tracking-widest text-white transition-all hover:bg-white hover:text-brand cursor-pointer"
                 >
                   {copiedPlatform === platform ? (
                     <>
                       <CheckCircle2 className="h-4 w-4" />
-                      Download Link Copied!
+                      Install Link Copied
                     </>
                   ) : platform === 'ios' ? (
                     <>
                       <AppleIcon className="h-4 w-4" />
-                      Copy App Store Link
+                      Copy iOS Link
                     </>
                   ) : (
                     <>
                       <PlayStoreIcon className="h-4 w-4" />
-                      Copy Play Store Link
+                      Copy Android Link
                     </>
                   )}
                 </button>
+                <Link
+                  href="/portfolio"
+                  onClick={closeDownloadModal}
+                  className="inline-flex h-13 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/8 px-5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-white/30 hover:bg-white/14"
+                >
+                  Web Sandbox
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </div>
             </motion.div>
           </motion.div>

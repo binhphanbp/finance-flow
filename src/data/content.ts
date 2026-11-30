@@ -45,6 +45,7 @@ export interface TimelineMilestone {
 export interface TeamMember {
   name: string;
   role: string;
+  bio: string;
   avatar: string;
 }
 
@@ -56,6 +57,8 @@ export interface PricingTier {
   annualPrice: number;
   description: string;
   popular?: boolean;
+  ctaLabel: string;
+  ctaHref: string;
   features: string[];
 }
 
@@ -76,7 +79,7 @@ export const PORTFOLIO_FEATURES: PortfolioFeature[] = [
     id: 'secure-wallet',
     title: '100% Secure Wallet',
     description:
-      'Multi-party computation custody and hardware-grade encryption protect every private key and transaction.',
+      'Multi-party computation custody and hardware-grade encryption protect every private key and settlement.',
     icon: '/img/icon-wallet.svg',
   },
   {
@@ -91,14 +94,14 @@ export const PORTFOLIO_FEATURES: PortfolioFeature[] = [
     id: 'trading-charts',
     title: 'Trading Charts',
     description:
-      'Analyze depth charts, on-chain liquidity signals, and custom technical indicators directly inside your workspace.',
+      'Analyze multi-timeframe price curves, liquidity depth, and circulating supply ratios directly inside your workspace.',
     icon: '/img/icon-trading-charts.svg',
   },
   {
     id: 'real-time-trading',
     title: 'Real Time Trading',
     description:
-      'Execute market, limit, and recurring orders with sub-second settlement so you never miss a breakout.',
+      'Execute market, limit, and simulated orders against live WebSocket streams with transparent 0.1% execution fees.',
     icon: '/img/icon-real-time-trading.svg',
   },
 ];
@@ -135,35 +138,35 @@ export const EARN_SECTIONS: EarnSectionData[] = [
 ];
 
 export const GET_STARTED_STEPS = [
-  { icon: '/img/icon-download.svg', label: 'Download app' },
-  { icon: '/img/icon-account.svg', label: 'Create a free account' },
-  { icon: '/img/icon-start-trading.svg', label: 'Start trading' },
+  { icon: '/img/icon-download.svg', label: 'Open web sandbox or mobile app' },
+  { icon: '/img/icon-account.svg', label: 'Track live WebSocket markets' },
+  { icon: '/img/icon-start-trading.svg', label: 'Trade & compound daily yields' },
 ] as const;
 
 export const TESTIMONIALS: Testimonial[] = [
   {
     id: 't1',
     quote:
-      '“FinanceFlow completely streamlined how I diversify my digital assets. From instant deposits to daily staking payouts, everything feels effortless and transparent.”',
-    author: 'Jane Cooper',
+      '“FinanceFlow completely streamlined how I diversify my digital assets. From transparent fee previews to daily staking payouts, everything feels effortless and reliable.”',
+    author: 'Claire Bennett',
     role: 'Angel Investor',
-    date: 'August 2, 2025',
+    date: 'October 14, 2025',
     avatar: '/img/avt-user-1.jpg',
   },
   {
     id: 't2',
     quote:
-      '“The execution speed and clean mobile charts are unmatched. I moved my entire active trading portfolio here after seeing how tight the spreads stay during high volatility.”',
-    author: 'Cameron Williamson',
-    role: 'Crypto Trader',
-    date: 'May 12, 2025',
+      '“The execution speed and clean multi-timeframe charts are unmatched. Moving between BTC spot analytics and my portfolio PnL takes a single click.”',
+    author: 'Daniel Cho',
+    role: 'Independent Trader',
+    date: 'November 2, 2025',
     avatar: '/img/avt-user-2.jpg',
   },
   {
     id: 't3',
     quote:
-      '“Onboarding took less than three minutes and support answered my security setup question in seconds. Easily the most refined crypto app on iOS right now.”',
-    author: 'Leslie Alexander',
+      '“Onboarding took under three minutes and support answered my hardware key question immediately. Easily the cleanest crypto workspace I use daily.”',
+    author: 'Rachel Morales',
     role: 'Product Director',
     date: 'January 21, 2026',
     avatar: '/img/avt-user-3.jpg',
@@ -171,46 +174,46 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 't4',
     quote:
-      '“As someone who cares deeply about custody security, having biometric approvals and 256-bit encryption built into an interface this intuitive is a breath of fresh air.”',
-    author: 'Bessie Cooper',
+      '“As a security engineer, seeing SOC 2 Type II controls, MPC custody, and passkey approvals packaged into an interface this calm is rare.”',
+    author: 'Priya Nair',
     role: 'Security Architect',
-    date: 'December 12, 2025',
+    date: 'February 12, 2026',
     avatar: '/img/avt-user-4.jpg',
   },
   {
     id: 't5',
     quote:
-      '“Switching between desktop technical analysis and mobile quick-buys is seamless. The recurring buy scheduler helped me stick to my long-term Bitcoin plan effortlessly.”',
-    author: 'Cody Fisher',
+      '“Testing allocation ideas in the $10K paper-trading sandbox before committing real capital saved me from chasing volatile breakouts.”',
+    author: 'Minh Tran',
     role: 'Startup Founder',
-    date: 'February 16, 2026',
+    date: 'March 16, 2026',
     avatar: '/img/avt-user-5.jpg',
   },
   {
     id: 't6',
     quote:
-      '“The level of attention to detail is outstanding. Zero clutter, clear fee previews before every trade, and daily yield summaries that actually make sense.”',
-    author: 'Robert Fox',
+      '“Zero clutter, crisp tabular numbers, instant USD-to-VND switching, and daily yield projections that match real on-chain rates.”',
+    author: 'Henrik Solberg',
     role: 'Quantitative Analyst',
-    date: 'March 23, 2026',
+    date: 'April 23, 2026',
     avatar: '/img/avt-user-6.jpg',
   },
   {
     id: 't7',
     quote:
-      '“I used to juggle four different wallets and exchanges. Consolidating into FinanceFlow cut my transaction fees in half and gave me one crisp real-time dashboard.”',
-    author: 'Courtney Henry',
+      '“Consolidating four fragmented wallets into FinanceFlow cut my tracking overhead in half and gave me one reliable real-time dashboard.”',
+    author: 'Maya Lin',
     role: 'DeFi Researcher',
-    date: 'April 8, 2026',
+    date: 'May 8, 2026',
     avatar: '/img/avt-user-7.jpg',
   },
   {
     id: 't8',
     quote:
-      '“Exporting portfolio tax reports and tracking cross-chain balances used to be a nightmare. FinanceFlow turned a weekend chore into a two-click workflow.”',
-    author: 'Devon Lane',
+      '“Exporting tax summaries and monitoring cross-chain exposure used to take a full weekend. Now it takes less than two minutes.”',
+    author: 'Lucas Meyer',
     role: 'Portfolio Manager',
-    date: 'May 4, 2026',
+    date: 'June 4, 2026',
     avatar: '/img/avt-user-8.jpg',
   },
 ];
@@ -218,87 +221,90 @@ export const TESTIMONIALS: Testimonial[] = [
 export const CORE_VALUES: CoreValue[] = [
   {
     id: 'open-source',
-    title: 'Open Source',
+    title: 'Open Verification',
     description:
-      'Emphasizing auditability and collaboration, we publish open verification tooling and security standards for the broader Web3 community.',
+      'We publish verifiable proof-of-reserves trees and open security documentation so every client can independently audit solvency.',
     icon: '/img/icon-open-source.svg',
   },
   {
     id: 'worldwide',
-    title: 'Worldwide',
+    title: 'Borderless Access',
     description:
-      'Offering borderless financial rails across 140+ countries, ensuring users everywhere enjoy equal access to digital markets.',
+      'Serving investors across 80+ markets with instant multi-currency valuation (USD/VND) and 24/7 global liquidity.',
     icon: '/img/icon-worldwide.svg',
   },
   {
     id: 'transparent',
-    title: 'Transparent',
+    title: 'Radical Transparency',
     description:
-      'Clear fee schedules, real-time proof-of-reserves attestations, and open communication that earn long-term trust.',
+      'Flat 0.1% execution fees shown upfront before every order—never hidden inside wide spreads or opaque routing.',
     icon: '/img/icon-transparent.svg',
   },
   {
     id: 'community-driven',
-    title: 'Community Driven',
+    title: 'Client-First Engineering',
     description:
-      'Every roadmap release is shaped directly by trader feedback, governance proposals, and active community testing.',
+      'Our roadmap is shaped directly by active traders, security researchers, and community governance proposals.',
     icon: '/img/icon-community.svg',
   },
 ];
 
 export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   {
-    year: '2014',
-    title: 'The Foundation of FinanceFlow',
+    year: '2021',
+    title: 'Seed Round & MPC Architecture',
     description:
-      'Established with a clear vision: strip away complexity from digital finance and empower anyone to participate securely in global markets.',
+      'Founded in Singapore by payments and cryptography engineers to pair institutional MPC custody with clean consumer UX.',
   },
   {
-    year: '2016',
-    title: 'Launching the Flagship Platform',
+    year: '2022',
+    title: 'Spot Engine & Global Rollout',
     description:
-      'After two years of security engineering and liquidity partnerships, FinanceFlow debuted its first web trading and portfolio suite.',
-  },
-  {
-    year: '2018',
-    title: 'Mobile Expansion',
-    description:
-      'Launched native iOS and Android applications, putting real-time charting, instant transfers, and cold-storage protection into users’ pockets.',
-  },
-  {
-    year: '2020',
-    title: 'Global Recognition & Scale',
-    description:
-      'Surpassed one million verified accounts worldwide and received top industry honors for UX craftsmanship and zero-downtime reliability.',
+      'Launched our multi-venue spot routing engine with transparent 0.1% fees and sub-second price feeds across 80+ countries.',
   },
   {
     year: '2023',
-    title: 'AI Analytics & Staking Engine',
+    title: 'Native iOS & Android v2',
     description:
-      'Introduced intelligent portfolio risk insights, automated DCA strategies, and multi-chain staking rewards across 350+ supported tokens.',
+      'Introduced hardware-backed passkey sign-in, instant mobile swaps, and customizable on-chain volatility alerts.',
+  },
+  {
+    year: '2024',
+    title: 'SOC 2 Type II & Proof-of-Reserves',
+    description:
+      'Completed independent SOC 2 Type II certification and launched quarterly cryptographic Proof-of-Reserves attestations with BlockLedger.',
+  },
+  {
+    year: '2025',
+    title: 'Multi-Chain Staking & Analytics',
+    description:
+      'Rolled out automated daily compounding for Proof-of-Stake assets alongside real-time portfolio allocation and unrealized PnL tracking.',
   },
   {
     year: '2026',
-    title: 'Next-Generation Unified Finance',
+    title: 'FinanceFlow 3.0 & Paper Sandbox',
     description:
-      'Expanding institutional-grade MPC custody, instant Layer 2 settlement, and real-time portfolio intelligence for the next wave of global adoption.',
+      'Debuted our unified WebSocket trading terminal, instant $10,000 paper-trading sandbox, and multi-currency USD/VND analytics.',
   },
 ];
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
-    name: 'John Carter',
-    role: 'CEO & Co-Founder',
+    name: 'Marcus Lindqvist',
+    role: 'Chief Executive Officer',
+    bio: 'Former VP of Clearing Infrastructure; 12+ years scaling high-throughput payment rails.',
     avatar: '/img/avt-ceo.jpg',
   },
   {
-    name: 'Sophie Moore',
-    role: 'Community Lead',
+    name: 'Hannah Nguyen',
+    role: 'Co-Founder & Head of Product',
+    bio: 'FinTech product designer focused on self-custody simplicity and real-time portfolio UX.',
     avatar: '/img/avt-community-lead.jpg',
   },
   {
-    name: 'Alex Turner',
-    role: 'Head of Operations',
+    name: 'David Park',
+    role: 'Chief Security Officer',
+    bio: 'MPC cryptography & distributed systems lead overseeing audits and cold-vault security.',
     avatar: '/img/avt-operations.jpg',
   },
 ];
@@ -306,83 +312,89 @@ export const TEAM_MEMBERS: TeamMember[] = [
 export const PRICING_HIGHLIGHTS = [
   { icon: '/img/icon-send-and-receive.svg', label: 'Send & receive' },
   { icon: '/img/icon-trading-charts.svg', label: 'Trading Charts' },
-  { icon: '/img/icon-wallet.svg', label: 'Secure Wallet' },
+  { icon: '/img/icon-wallet.svg', label: 'MPC Wallet' },
   { icon: '/img/icon-real-time-trading.svg', label: 'Real Time Trading' },
 ] as const;
 
 export const PRICING_TIERS: PricingTier[] = [
   {
-    id: 'basic',
-    name: 'Basic',
-    badge: 'Basic',
-    monthlyPrice: 150,
-    annualPrice: 120,
+    id: 'starter',
+    name: 'Starter',
+    badge: 'Starter',
+    monthlyPrice: 0,
+    annualPrice: 0,
     description:
-      'Essential portfolio tracking, instant swaps, and market insights tailored for everyday crypto investors.',
+      'Everything you need to track live markets, practice risk-free in our $10K paper sandbox, and build watchlists.',
+    ctaLabel: 'Start Free',
+    ctaHref: '/portfolio',
     features: [
-      'Essential financial & portfolio tools',
-      'Beginner-friendly market insights',
-      'Access to real-time spot trading charts',
-      'Weekly crypto research newsletter',
+      'Live WebSocket feeds across 18+ core assets',
+      '$10,000 paper-trading portfolio sandbox',
+      'Custom watchlists & USD / VND pricing',
+      'Standard 0.1% spot execution fee',
     ],
   },
   {
     id: 'pro',
     name: 'Pro',
     badge: 'Pro',
-    monthlyPrice: 200,
-    annualPrice: 160,
+    monthlyPrice: 29,
+    annualPrice: 23,
     popular: true,
     description:
-      'Advanced on-chain analytics, automated strategies, and priority execution built for active traders.',
+      'Zero-commission spot trading volume, advanced multi-timeframe charting, and boosted daily staking yields.',
+    ctaLabel: 'Upgrade to Pro',
+    ctaHref: '/contact?plan=pro',
     features: [
-      'Advanced multi-exchange analytics',
-      'Automated DCA & rebalancing rules',
-      'Reduced maker/taker trading fees',
-      'Exclusive alpha reports & webinars',
+      '$0 maker/taker fees up to $50K monthly vol',
+      'Automated DCA & portfolio rebalancing alerts',
+      '+0.5% APY boost on supported PoS staking',
+      'CSV tax exports & priority 24/7 support',
     ],
   },
   {
-    id: 'expert',
-    name: 'Expert',
-    badge: 'Expert',
-    monthlyPrice: 320,
-    annualPrice: 256,
+    id: 'institutional',
+    name: 'Institutional',
+    badge: 'Institutional',
+    monthlyPrice: 99,
+    annualPrice: 79,
     description:
-      'Institutional-grade APIs, dedicated account advisory, and bespoke custody controls for power users.',
+      'Dedicated MPC multi-signature treasury vaults, low-latency API access, and bespoke compliance reporting.',
+    ctaLabel: 'Contact Sales',
+    ctaHref: '/contact?plan=institutional',
     features: [
-      'Sub-second institutional market feeds',
-      '1-on-1 portfolio strategy consultations',
-      'Multi-sig treasury & tax suite',
-      '24/7 dedicated priority concierge',
+      'Multi-sig MPC vaults & role-based approvals',
+      'Dedicated REST & WebSocket market API keys',
+      'Quarterly Proof-of-Reserves & audit exports',
+      'Dedicated account concierge & SLA guarantee',
     ],
   },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'How can FinanceFlow help me manage my investments?',
+    question: 'How does the $10,000 paper-trading sandbox work?',
     answer:
-      'FinanceFlow brings real-time spot trading, multi-chain portfolio analytics, automated recurring buys, and daily staking rewards into one unified workspace so you can make confident decisions faster.',
+      'Every visitor automatically receives $10,000 in simulated paper capital synced to live market prices. You can buy, sell, inspect unrealized PnL, and reset your sandbox anytime—stored privately in your browser with zero account signup required.',
   },
   {
-    question: 'Can I access FinanceFlow on multiple devices?',
+    question: 'Can I access FinanceFlow across web, desktop, and mobile?',
     answer:
-      'Yes. Your watchlists, alerts, and encrypted portfolio sync instantaneously across web, desktop, iOS, and Android with hardware-backed session protection.',
+      'Yes. FinanceFlow runs seamlessly in any modern browser and pairs with native iOS and Android apps featuring biometric passkey sign-in and synchronized watchlists.',
   },
   {
-    question: 'How secure is my data and crypto on FinanceFlow?',
+    question: 'How does FinanceFlow protect customer assets and data?',
     answer:
-      'Security is engineered at every layer. We combine 256-bit TLS/AES encryption, multi-party computation (MPC) cold storage for the vast majority of funds, hardware security key support, and continuous third-party audits.',
+      'Security is engineered at every layer: SOC 2 Type II operational controls, 256-bit TLS/AES encryption, Multi-Party Computation (MPC) cold storage for the vast majority of funds, and quarterly Proof-of-Reserves attestations.',
   },
   {
-    question: 'Can I cancel or change my plan at any time?',
+    question: 'Can I switch or cancel my Pro subscription anytime?',
     answer:
-      'Absolutely. You can upgrade, downgrade, or cancel your Pro or Expert subscription anytime directly from billing settings with zero lock-in fees or cancellation penalties.',
+      'Yes. You can upgrade, downgrade to the free Starter tier, or cancel your Pro or Institutional subscription anytime from billing settings with zero cancellation fees.',
   },
   {
-    question: 'Does FinanceFlow offer a free trial period?',
+    question: 'Where do FinanceFlow’s live cryptocurrency prices come from?',
     answer:
-      'Yes! New accounts can explore our Pro analytics and automated portfolio tools free for 14 days before choosing a subscription tier.',
+      'Market metrics combine cached CoinGecko market endpoints with real-time Binance WebSocket streams and deterministic fallback resilience so charts and prices remain fast and reliable even during peak volatility.',
   },
 ];
