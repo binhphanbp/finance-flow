@@ -16,11 +16,9 @@ import {
   CheckCircle2,
   ExternalLink,
   Loader2,
-  Radio,
   Star,
   TrendingDown,
   TrendingUp,
-  Wallet,
 } from 'lucide-react';
 import type { TokenItem } from '@/data/tokens';
 import {
@@ -269,12 +267,12 @@ export function TokenDetailClient({
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-baseline gap-3">
-                      <span className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                      <span className="tabular-nums text-3xl font-bold tracking-tight text-white md:text-4xl">
                         {formatPrice(token.price)}
                       </span>
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold',
+                          'tabular-nums inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold',
                           positive
                             ? 'bg-emerald-500/15 text-emerald-300'
                             : 'bg-rose-500/15 text-rose-300'
@@ -289,8 +287,8 @@ export function TokenDetailClient({
                         {chartStats.periodChange.toFixed(2)}% ({TIMEFRAMES.find((t) => t.value === timeframe)?.label})
                       </span>
                       {wsConnected ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
-                          <Radio className="h-3 w-3 animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-ink-subtle">
+                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
                           Live
                         </span>
                       ) : null}
@@ -522,16 +520,13 @@ export function TokenDetailClient({
           {/* Right 4 Cols: Instant Paper Trade Simulator */}
           <div className="lg:col-span-4">
             <div className="ff-card sticky top-28 p-6 md:p-7">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
-                    <Wallet className="h-3 w-3" />
-                    Paper Trading Sandbox
-                  </span>
-                  <h2 className="mt-2.5 text-xl font-bold text-white">
-                    Trade {token.symbol}
-                  </h2>
-                </div>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                  Paper Trading
+                </p>
+                <h2 className="mt-1.5 text-xl font-bold text-white">
+                  Trade {token.symbol}
+                </h2>
               </div>
 
               {/* Buy / Sell Tabs */}

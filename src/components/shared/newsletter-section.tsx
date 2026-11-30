@@ -53,16 +53,14 @@ export function NewsletterSection() {
       <div className="ff-container relative z-10">
         <Reveal>
           <div className="flex flex-col items-center justify-between gap-8 lg:flex-row">
-            <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
-              <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-2xl bg-white/15 p-3 shadow-inner">
-                <Image
-                  src="/img/icon-email.svg"
-                  alt=""
-                  width={44}
-                  height={44}
-                  className="h-11 w-11"
-                />
-              </div>
+            <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">
+              <Image
+                src="/img/icon-email.svg"
+                alt=""
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px] shrink-0"
+              />
               <h2 className="ff-h2 max-w-[540px] text-white">
                 Subscribe to our crypto news weekly newsletter!
               </h2>

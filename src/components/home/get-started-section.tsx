@@ -30,7 +30,7 @@ export function GetStartedSection() {
       <section className="py-24 md:py-36">
         <div className="ff-container">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-7">
-            {/* Left steps */}
+            {/* Left steps — native 46x46 SVG icons */}
             <Reveal className="lg:col-span-5">
               <h2 className="ff-h2 text-white">Get started today</h2>
               <p className="mt-5 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
@@ -44,15 +44,13 @@ export function GetStartedSection() {
                     key={step.label}
                     className="flex items-center gap-4 text-[16px] font-medium text-white md:text-[18px]"
                   >
-                    <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] bg-brand shadow-[0_8px_24px_-6px_rgba(3,40,238,0.8)]">
-                      <Image
-                        src={step.icon}
-                        alt=""
-                        width={46}
-                        height={46}
-                        className="h-[46px] w-[46px]"
-                      />
-                    </span>
+                    <Image
+                      src={step.icon}
+                      alt=""
+                      width={46}
+                      height={46}
+                      className="h-[46px] w-[46px] shrink-0"
+                    />
                     <span>{step.label}</span>
                   </li>
                 ))}
@@ -60,12 +58,12 @@ export function GetStartedSection() {
             </Reveal>
 
             {/* Right interactive video card */}
-            <Reveal delay={0.12} className="lg:col-span-7 lg:pl-4">
+            <Reveal delay={0.1} className="lg:col-span-7 lg:pl-4">
               <button
                 type="button"
                 onClick={() => setVideoOpen(true)}
                 aria-label="Play FinanceFlow product walkthrough video"
-                className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[40px] border border-white/10 bg-brand-hover text-left shadow-[0_28px_70px_-20px_rgba(1,7,37,0.85)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[40px] bg-brand-hover text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 <Image
                   src="/img/video-1.jpg"
@@ -75,15 +73,13 @@ export function GetStartedSection() {
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                 />
 
-                {/* Dark navy overlay */}
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 bg-canvas/55 transition-colors duration-300 group-hover:bg-canvas/40"
                 />
 
-                {/* Play button */}
-                <span className="absolute top-1/2 left-1/2 flex h-[92px] w-[92px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-white/20 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:border-brand group-hover:bg-brand md:h-[104px] md:w-[104px]">
-                  <Play className="ml-1 h-9 w-9 fill-current" />
+                <span className="absolute top-1/2 left-1/2 flex h-[92px] w-[92px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-white/20 text-white backdrop-blur-sm transition-all duration-300 group-hover:scale-105 group-hover:border-brand group-hover:bg-brand md:h-[100px] md:w-[100px]">
+                  <Play className="ml-1 h-8 w-8 fill-current" />
                 </span>
               </button>
             </Reveal>
@@ -91,7 +87,6 @@ export function GetStartedSection() {
         </div>
       </section>
 
-      {/* Accessible Video Modal */}
       <AnimatePresence>
         {videoOpen ? (
           <motion.div
@@ -106,10 +101,10 @@ export function GetStartedSection() {
             aria-label="FinanceFlow walkthrough video"
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.94 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.25 }}
+              transition={{ duration: 0.22 }}
               onClick={(e) => e.stopPropagation()}
               className="relative w-full max-w-5xl"
             >

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowUpRight, Radio, TrendingDown, TrendingUp } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
 import { cn } from '@/lib/utils';
 
@@ -12,45 +12,33 @@ export function LiveMarketTicker() {
   return (
     <section
       aria-label="Live cryptocurrency market prices"
-      className="relative z-10 py-4"
+      className="relative z-10 border-y border-white/8 bg-surface/35"
     >
       <div className="ff-container">
-        <div className="rounded-[28px] border border-white/10 bg-surface/80 p-4 backdrop-blur-md shadow-[0_20px_50px_-20px_rgba(3,40,238,0.45)] md:p-5">
-          {/* Status bar */}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-3">
-            <div className="flex items-center gap-2.5">
+        <div className="flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+          {/* Subtle live status indicator */}
+          <div className="flex shrink-0 items-center justify-between lg:justify-start lg:gap-3">
+            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
               <span
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest',
-                  wsConnected
-                    ? 'bg-emerald-500/15 text-emerald-300'
-                    : 'bg-blue-500/20 text-blue-200'
+                  'h-1.5 w-1.5 rounded-full',
+                  wsConnected ? 'bg-emerald-400' : 'bg-blue-400'
                 )}
-              >
-                <Radio
-                  className={cn(
-                    'h-3.5 w-3.5',
-                    wsConnected && 'animate-pulse text-emerald-400'
-                  )}
-                />
-                {wsConnected ? 'Live Stream' : 'Market Feed'}
-              </span>
-              <span className="text-xs text-ink-subtle">
-                Click any asset to inspect interactive charts & simulate trades
-              </span>
+              />
+              <span>{wsConnected ? 'Live' : 'Markets'}</span>
             </div>
 
             <Link
               href="/tokens"
-              className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-widest text-blue-300 transition-colors hover:text-white"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white lg:hidden"
             >
-              All 18 Markets
+              All Markets
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {/* 6 Live Asset Tiles */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {/* Hairline institutional market tape */}
+          <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between lg:gap-6">
             {featured.map((token) => {
               const positive = token.change24h >= 0;
               const flash = priceFlash[token.id];
@@ -59,41 +47,14 @@ export function LiveMarketTicker() {
                 <Link
                   key={token.id}
                   href={`/tokens/${token.id}`}
-                  className={cn(
-                    'group rounded-2xl border border-white/6 bg-canvas/65 p-3.5 transition-all duration-300 hover:border-brand hover:bg-canvas',
-                    flash === 'up' && 'border-emerald-400/50 bg-emerald-500/10',
-                    flash === 'down' && 'border-rose-400/50 bg-rose-500/10'
-                  )}
+                  className="group flex items-baseline justify-between gap-2.5 lg:justify-start"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: token.accentColor }}
-                      />
-                      <span className="text-xs font-bold uppercase tracking-wider text-white">
-                        {token.symbol}
-                      </span>
-                    </div>
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-0.5 text-[11px] font-bold',
-                        positive ? 'text-emerald-400' : 'text-rose-400'
-                      )}
-                    >
-                      {positive ? (
-                        <TrendingUp className="h-3 w-3" />
-                      ) : (
-                        <TrendingDown className="h-3 w-3" />
-                      )}
-                      {positive ? '+' : ''}
-                      {token.change24h.toFixed(2)}%
-                    </span>
-                  </div>
-
-                  <p
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle transition-colors group-hover:text-white">
+                    {token.symbol}
+                  </span>
+                  <span
                     className={cn(
-                      'mt-2 truncate text-[15px] font-bold transition-colors',
+                      'tabular-nums text-[14px] font-bold transition-colors',
                       flash === 'up'
                         ? 'text-emerald-300'
                         : flash === 'down'
@@ -102,14 +63,28 @@ export function LiveMarketTicker() {
                     )}
                   >
                     {formatPrice(token.price)}
-                  </p>
-                  <p className="mt-0.5 truncate text-[11px] text-ink-subtle group-hover:text-ink-muted">
-                    {token.name}
-                  </p>
+                  </span>
+                  <span
+                    className={cn(
+                      'tabular-nums text-[12px] font-medium',
+                      positive ? 'text-emerald-400' : 'text-rose-400'
+                    )}
+                  >
+                    {positive ? '+' : ''}
+                    {token.change24h.toFixed(2)}%
+                  </span>
                 </Link>
               );
             })}
           </div>
+
+          <Link
+            href="/tokens"
+            className="hidden shrink-0 items-center gap-1 border-l border-white/10 pl-6 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white lg:inline-flex"
+          >
+            All Markets
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
         </div>
       </div>
     </section>

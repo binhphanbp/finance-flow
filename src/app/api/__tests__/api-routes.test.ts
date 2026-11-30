@@ -1,0 +1,92 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { POST as postContact } from '@/app/api/contact/route';
+import { POST as postNewsletter } from '@/app/api/newsletter/route';
+import { GET as getTokenChart } from '@/app/api/market/[id]/chart/route';
+import { resetRateLimits } from '@/lib/rate-limit';
+
+describe('API Route Handlers', () => {
+  beforeEach(() => {
+    resetRateLimits();
+  });
+
+  it('POST /api/contact validates fields, accepts valid payload, and enforces rate limit', async () => {
+    // Invalid payload -> 400
+    const badReq = new Request('http://localhost/api/contact', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-forwarded-for': '10.0.0.1',
+      },
+      body: JSON.stringify({ fullname: 'A', email: 'bad', subject: 'Hi', message: 'short' }),
+    });
+    const badRes = await postContact(badReq);
+    expect(badRes.status).toBe(400);
+
+    // Valid payload -> 200
+    const makeGoodReq = () =>
+      new Request('http://localhost/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-forwarded-for': '10.0.0.2',
+        },
+        body: JSON.stringify({
+          fullname: 'Binh Phan',
+          email: 'binh@financeflow.io',
+          company: '',
+          subject: 'Enterprise Inquiry',
+          message: 'We would like to discuss institutional custody options.',
+        }),
+      });
+
+    for (let i = 0; i < 5; i++) {
+      const okRes = await postContact(makeGoodReq());
+      expect(okRes.status).toBe(200);
+    }
+
+    // 6th request in same window -> 429
+    const limitedRes = await postContact(makeGoodReq());
+    expect(limitedRes.status).toBe(429);
+    expect(limitedRes.headers.get('Retry-After')).toBeTruthy();
+  });
+
+  it('POST /api/newsletter validates email and returns 200 on valid email', async () => {
+    const badRes = await postNewsletter(
+      new Request('http://localhost/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.3' },
+        body: JSON.stringify({ email: 'invalid-email' }),
+      })
+    );
+    expect(badRes.status).toBe(400);
+
+    const okRes = await postNewsletter(
+      new Request('http://localhost/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.4' },
+        body: JSON.stringify({ email: 'recruiter@company.com' }),
+      })
+    );
+    expect(okRes.status).toBe(200);
+    const json = (await okRes.json()) as { ok: boolean; email: string };
+    expect(json.ok).toBe(true);
+    expect(json.email).toBe('recruiter@company.com');
+  });
+
+  it('GET /api/market/[id]/chart returns 404 for unknown token and valid series for known token', async () => {
+    const notFoundRes = await getTokenChart(
+      new Request('http://localhost/api/market/does-not-exist/chart?days=7'),
+      { params: Promise.resolve({ id: 'does-not-exist' }) }
+    );
+    expect(notFoundRes.status).toBe(404);
+
+    const btcRes = await getTokenChart(
+      new Request('http://localhost/api/market/bitcoin/chart?days=30'),
+      { params: Promise.resolve({ id: 'bitcoin' }) }
+    );
+    expect(btcRes.status).toBe(200);
+    const data = (await btcRes.json()) as { points: { price: number }[] };
+    expect(Array.isArray(data.points)).toBe(true);
+    expect(data.points.length).toBeGreaterThan(10);
+  });
+});

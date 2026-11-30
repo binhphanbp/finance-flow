@@ -7,13 +7,10 @@ import {
   ArrowDownLeft,
   ArrowUpRight,
   CheckCircle2,
-  PieChart as PieChartIcon,
-  Radio,
   RotateCcw,
   Star,
   TrendingDown,
   TrendingUp,
-  Wallet,
 } from 'lucide-react';
 import { calculateTradeSummary } from '@/lib/finance';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
@@ -125,51 +122,52 @@ export function PortfolioDashboard() {
   return (
     <div className="pt-[124px] pb-24 md:pt-[152px] md:pb-32">
       <div className="ff-container">
-        {/* Page Header */}
+        {/* Page Header — clean editorial FinTech layout */}
         <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-surface px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300">
-              <Radio
-                className={cn(
-                  'h-3.5 w-3.5',
-                  wsConnected && 'animate-pulse text-emerald-400'
-                )}
-              />
-              {wsConnected
-                ? 'Live WebSocket Valuation'
-                : 'Paper-Trading Sandbox ($10K Demo)'}
-            </div>
-            <h1 className="ff-h1 mt-4 text-white">Portfolio Workspace</h1>
-            <p className="mt-2 max-w-xl text-[16px] leading-relaxed text-ink-muted">
-              Simulate spot trades against live crypto prices, monitor
-              unrealized PnL in real time, and manage your asset allocation—all
-              saved locally in your browser.
+            <h1 className="ff-h1 text-white">Portfolio</h1>
+            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-muted">
+              Simulate spot trades against live market prices, track real-time
+              unrealized PnL, and manage your asset allocation in a $10,000
+              paper-trading sandbox.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              resetDemoPortfolio();
-              setFeedback({
-                type: 'success',
-                message: 'Demo portfolio reset to starter $10,000 allocation.',
-              });
-            }}
-            className="inline-flex h-12 items-center gap-2 rounded-full border border-white/15 bg-surface px-5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand hover:bg-brand cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset $10K Demo
-          </button>
+          <div className="flex items-center gap-4">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+              <span
+                className={cn(
+                  'h-2 w-2 rounded-full',
+                  wsConnected ? 'bg-emerald-400' : 'bg-blue-400'
+                )}
+              />
+              {wsConnected ? 'Live stream' : 'Synced feed'}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => {
+                resetDemoPortfolio();
+                setFeedback({
+                  type: 'success',
+                  message: 'Demo portfolio reset to starter $10,000 allocation.',
+                });
+              }}
+              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-surface px-5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand hover:bg-brand cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset $10K
+            </button>
+          </div>
         </div>
 
         {/* 4 Summary KPI Cards */}
         <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
               Total Equity
             </span>
-            <p className="mt-2.5 text-3xl font-bold tracking-tight text-white">
+            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
               {formatPrice(portfolio.totalEquityUsd)}
             </p>
             <p className="mt-1.5 text-xs text-ink-subtle">
@@ -178,13 +176,13 @@ export function PortfolioDashboard() {
           </div>
 
           <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
               Unrealized PnL
             </span>
             <div className="mt-2.5 flex items-baseline gap-2.5">
               <p
                 className={cn(
-                  'text-3xl font-bold tracking-tight',
+                  'tabular-nums text-3xl font-bold tracking-tight',
                   pnlPositive ? 'text-emerald-400' : 'text-rose-400'
                 )}
               >
@@ -194,7 +192,7 @@ export function PortfolioDashboard() {
             </div>
             <p
               className={cn(
-                'mt-1.5 inline-flex items-center gap-1 text-xs font-bold',
+                'tabular-nums mt-1.5 inline-flex items-center gap-1 text-xs font-bold',
                 pnlPositive ? 'text-emerald-300' : 'text-rose-300'
               )}
             >
@@ -209,22 +207,22 @@ export function PortfolioDashboard() {
           </div>
 
           <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Available Paper Cash
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+              Available Cash
             </span>
-            <p className="mt-2.5 text-3xl font-bold tracking-tight text-white">
+            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
               {formatPrice(portfolio.cashUsd)}
             </p>
             <p className="mt-1.5 text-xs text-ink-subtle">
-              Ready for instant simulated buys
+              Paper USD buying power
             </p>
           </div>
 
           <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Invested Crypto Value
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+              Invested Assets
             </span>
-            <p className="mt-2.5 text-3xl font-bold tracking-tight text-white">
+            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
               {formatPrice(portfolio.holdingsValueUsd)}
             </p>
             <p className="mt-1.5 text-xs text-ink-subtle">
@@ -241,8 +239,7 @@ export function PortfolioDashboard() {
             {/* Allocation Card */}
             <div className="ff-card p-6 md:p-8">
               <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2.5 text-xl font-bold text-white">
-                  <PieChartIcon className="h-5 w-5 text-blue-300" />
+                <h2 className="text-xl font-bold text-white">
                   Asset Allocation
                 </h2>
                 <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
@@ -415,9 +412,8 @@ export function PortfolioDashboard() {
             {/* Quick Trade Ticket */}
             <div className="ff-card p-6 md:p-8">
               <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 text-xl font-bold text-white">
-                  <Wallet className="h-5 w-5 text-emerald-400" />
-                  Quick Trade Simulator
+                <h2 className="text-xl font-bold text-white">
+                  Quick Order
                 </h2>
                 <Link
                   href={`/tokens/${selectedToken.id}`}

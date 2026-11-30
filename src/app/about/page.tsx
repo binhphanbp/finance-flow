@@ -48,15 +48,13 @@ export default function AboutPage() {
             {CORE_VALUES.map((val) => (
               <StaggerItem key={val.id}>
                 <div className="ff-card ff-card-hover flex h-full flex-col gap-6 p-8 sm:flex-row sm:items-start md:px-9 md:py-12">
-                  <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-[20px] bg-brand">
-                    <Image
-                      src={val.icon}
-                      alt=""
-                      width={42}
-                      height={42}
-                      className="h-11 w-11"
-                    />
-                  </div>
+                  <Image
+                    src={val.icon}
+                    alt=""
+                    width={68}
+                    height={68}
+                    className="h-[68px] w-[68px] shrink-0"
+                  />
                   <div>
                     <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
                       {val.title}
@@ -106,7 +104,7 @@ export default function AboutPage() {
             </Reveal>
 
             <Reveal delay={0.12} className="lg:col-span-6 lg:pl-6">
-              <div className="relative overflow-hidden rounded-[40px] border border-white/10 shadow-[0_30px_80px_-20px_rgba(3,40,238,0.45)]">
+              <div className="relative overflow-hidden rounded-[40px] border border-white/8">
                 <Image
                   src="/img/our-01.jpg"
                   alt="Global financial connectivity artwork"

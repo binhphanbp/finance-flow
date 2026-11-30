@@ -118,10 +118,10 @@ export function TestimonialsSection() {
                 >
                   <article
                     className={cn(
-                      'flex h-full flex-col justify-between rounded-[40px] border bg-surface px-7 py-10 transition-all duration-500 md:px-12 md:py-14',
+                      'flex h-full flex-col justify-between rounded-[40px] border bg-surface px-7 py-10 transition-opacity duration-500 md:px-12 md:py-14',
                       isSelected
-                        ? 'border-white/15 opacity-100 shadow-[0_26px_70px_-24px_rgba(3,40,238,0.5)]'
-                        : 'border-white/5 opacity-35 hover:opacity-65'
+                        ? 'border-white/10 opacity-100'
+                        : 'border-transparent opacity-30 hover:opacity-55'
                     )}
                   >
                     <p className="text-[16px] leading-[1.75] text-white/95 md:text-[18px]">

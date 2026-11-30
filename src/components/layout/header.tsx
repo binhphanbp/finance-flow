@@ -62,18 +62,18 @@ export function Header() {
           mobileOpen
             ? 'bg-[#010725] border-b border-white/10'
             : scrolled
-              ? 'bg-surface/92 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.75)] backdrop-blur-lg border-b border-white/8'
+              ? 'bg-surface/95 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md border-b border-white/6'
               : 'bg-gradient-to-b from-surface/90 via-surface/35 to-transparent'
         )}
       >
         <div
           className={cn(
             'ff-container flex items-center justify-between gap-4 transition-[height] duration-300',
-            scrolled ? 'h-[76px]' : 'h-[76px] md:h-[100px]'
+            scrolled ? 'h-[78px]' : 'h-[76px] md:h-[100px]'
           )}
         >
-          {/* Logo + Nav Links */}
-          <div className="flex min-w-0 items-center gap-4 xl:gap-7">
+          {/* Left: Logo + Vertical Divider + Crisp Nav Links */}
+          <div className="flex min-w-0 items-center gap-6 xl:gap-10">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -86,7 +86,7 @@ export function Header() {
                 width={154}
                 height={30}
                 priority
-                className="h-[25px] w-auto xl:h-[28px]"
+                className="h-[26px] w-auto md:h-[30px]"
               />
             </Link>
 
@@ -96,9 +96,9 @@ export function Header() {
             >
               <span
                 aria-hidden="true"
-                className="mr-5 hidden h-9 w-px bg-white/12 2xl:block"
+                className="mr-6 hidden h-12 w-px bg-surface-elevated xl:block"
               />
-              <ul className="flex items-center gap-0.5 xl:gap-1">
+              <ul className="flex items-center gap-1 xl:gap-2">
                 {NAV_ITEMS.map((item) => {
                   const active = isActive(item.href);
                   return (
@@ -106,20 +106,16 @@ export function Header() {
                       <Link
                         href={item.href}
                         className={cn(
-                          'group relative inline-flex items-center gap-1 whitespace-nowrap px-2 py-2 text-[12px] font-medium uppercase tracking-[0.08em] transition-colors duration-300 xl:px-2.5 xl:text-[13px]',
-                          active ? 'text-white' : 'text-white/80 hover:text-white'
+                          'group relative inline-flex items-center whitespace-nowrap px-2.5 py-2 text-[13px] font-medium uppercase tracking-[0.1em] transition-colors duration-300 xl:px-3 xl:text-[14px]',
+                          active
+                            ? 'text-white'
+                            : 'text-white/80 hover:text-white'
                         )}
                       >
-                        <span>{item.label}</span>
-                        {item.badge ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold tracking-wider text-emerald-300">
-                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                            {item.badge}
-                          </span>
-                        ) : null}
+                        {item.label}
                         <span
                           className={cn(
-                            'absolute bottom-1 left-2 right-2 h-[1.5px] origin-center rounded-full bg-white transition-transform duration-300 xl:left-2.5 xl:right-2.5',
+                            'absolute bottom-1 left-2.5 right-2.5 h-[1px] origin-center bg-white transition-transform duration-300 xl:left-3 xl:right-3',
                             active
                               ? 'scale-x-100'
                               : 'scale-x-0 group-hover:scale-x-100'
@@ -133,50 +129,35 @@ export function Header() {
             </nav>
           </div>
 
-          {/* Right Utilities (Search Ctrl+K, USD/VND, Download App) & Mobile Hamburger */}
-          <div className="flex shrink-0 items-center gap-2">
-            {/* Command Palette trigger */}
+          {/* Right: Quiet Utilities + Iconic Single Primary CTA */}
+          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
             <button
               type="button"
               onClick={openPalette}
               aria-label="Open quick search (Ctrl+K)"
-              className="hidden h-[40px] items-center gap-1.5 rounded-full border border-white/12 bg-white/8 px-3 text-xs font-medium text-ink-muted backdrop-blur-sm transition-all hover:border-brand hover:bg-surface hover:text-white md:inline-flex cursor-pointer"
+              title="Quick Search (Ctrl+K)"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span className="hidden 2xl:inline">Search</span>
-              <kbd className="rounded bg-canvas/80 px-1.5 py-0.5 font-mono text-[10px] text-white/80">
-                ⌘K
-              </kbd>
+              <Search className="h-[18px] w-[18px]" />
             </button>
 
-            {/* Currency Switcher */}
             <button
               type="button"
               onClick={toggleCurrency}
               aria-label={`Switch display currency (currently ${currency})`}
-              title="Toggle USD / VND currency"
-              className="hidden h-[40px] items-center whitespace-nowrap rounded-full border border-white/12 bg-white/8 px-3 text-xs font-bold tracking-wider text-white backdrop-blur-sm transition-all hover:border-brand hover:bg-brand sm:inline-flex cursor-pointer"
+              title="Toggle display currency (USD / VND)"
+              className="hidden h-10 items-center rounded-full px-3 text-xs font-bold uppercase tracking-[0.08em] text-white/80 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex cursor-pointer"
             >
-              {currency === 'USD' ? '$ USD' : '₫ VND'}
+              {currency}
             </button>
 
             <Button
               size="sm"
               onClick={() => openDownloadModal('ios')}
-              className="hidden h-[42px] px-4 text-[12px] lg:inline-flex xl:px-5"
+              className="hidden h-[52px] px-6 text-[14px] lg:inline-flex"
             >
               Download App
             </Button>
-
-            {/* Mobile Search */}
-            <button
-              type="button"
-              onClick={openPalette}
-              aria-label="Search tokens and pages"
-              className="flex h-[42px] w-[42px] items-center justify-center rounded-full border border-white/12 bg-white/10 text-white md:hidden cursor-pointer"
-            >
-              <Search className="h-4 w-4" />
-            </button>
 
             <button
               type="button"
@@ -185,7 +166,7 @@ export function Header() {
                 mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
               }
               aria-expanded={mobileOpen}
-              className="relative flex h-[44px] w-[44px] items-center justify-center rounded-full bg-brand text-white transition-transform duration-300 hover:bg-blue-500 active:scale-95 lg:hidden cursor-pointer"
+              className="relative flex h-[45px] w-[45px] items-center justify-center rounded-full bg-brand text-white transition-colors duration-300 hover:bg-blue-500 active:scale-95 lg:hidden cursor-pointer"
             >
               <span className="sr-only">Toggle Menu</span>
               <div className="flex h-4 w-5 flex-col items-center justify-between">
@@ -226,7 +207,7 @@ export function Header() {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-55"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-50"
             >
               <Image
                 src="/img/blur-menu-mobile.png"
@@ -238,11 +219,11 @@ export function Header() {
             </div>
 
             <motion.ul
-              initial={{ opacity: 0, y: 18 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex w-full max-w-[320px] flex-col items-center gap-1"
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 flex w-full max-w-[300px] flex-col items-center gap-1"
             >
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);
@@ -252,31 +233,26 @@ export function Header() {
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'relative inline-flex items-center gap-2 py-3 text-[22px] font-bold uppercase tracking-[0.08em] transition-colors',
+                        'relative inline-block py-3 text-[22px] font-bold uppercase tracking-[0.08em] transition-colors',
                         active ? 'text-white' : 'text-white/75 hover:text-white'
                       )}
                     >
-                      <span>{item.label}</span>
-                      {item.badge ? (
-                        <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] font-bold text-emerald-300">
-                          {item.badge}
-                        </span>
-                      ) : null}
+                      {item.label}
                       {active ? (
-                        <span className="absolute right-0 bottom-1.5 left-0 h-[2px] rounded-full bg-brand" />
+                        <span className="absolute right-0 bottom-1.5 left-0 h-[1.5px] bg-white" />
                       ) : null}
                     </Link>
                   </li>
                 );
               })}
 
-              <li className="mt-4 flex w-full items-center gap-3">
+              <li className="mt-4 w-full">
                 <button
                   type="button"
                   onClick={toggleCurrency}
-                  className="flex h-12 flex-1 items-center justify-center rounded-full border border-white/15 bg-surface text-xs font-bold uppercase tracking-widest text-white cursor-pointer"
+                  className="flex h-12 w-full items-center justify-center rounded-full border border-white/15 bg-surface text-xs font-bold uppercase tracking-widest text-white cursor-pointer"
                 >
-                  Currency: {currency}
+                  Display Currency: {currency}
                 </button>
               </li>
 

@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CheckCircle2, ShieldCheck, Smartphone, X } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, X } from 'lucide-react';
 import { AppleIcon, PlayStoreIcon } from '@/components/ui/icons';
 
 type PlatformTab = 'ios' | 'android';
@@ -98,13 +98,8 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg overflow-hidden rounded-[32px] border border-white/12 bg-surface p-7 shadow-[0_32px_90px_-15px_rgba(3,40,238,0.55)] md:p-9"
+              className="relative w-full max-w-lg overflow-hidden rounded-[36px] border border-white/12 bg-surface p-7 shadow-2xl md:p-9"
             >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -top-24 -right-24 h-60 w-60 rounded-full bg-brand/35 blur-3xl"
-              />
-
               <button
                 type="button"
                 onClick={closeDownloadModal}
@@ -114,16 +109,15 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
                 <X className="h-5 w-5" />
               </button>
 
-              <div className="inline-flex items-center gap-2 rounded-full bg-brand/25 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-blue-200">
-                <Smartphone className="h-3.5 w-3.5" />
-                FinanceFlow Mobile 3.0
-              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-ink-subtle">
+                iOS & Android
+              </p>
 
               <h3
                 id="download-modal-title"
-                className="mt-4 text-2xl font-bold tracking-tight text-white md:text-3xl"
+                className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl"
               >
-                Get FinanceFlow on your phone
+                Download FinanceFlow
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">
                 Trade 350+ cryptocurrencies, track live alerts, and earn daily staking

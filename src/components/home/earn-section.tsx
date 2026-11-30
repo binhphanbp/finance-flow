@@ -4,7 +4,7 @@ import { Reveal } from '@/components/ui/motion';
 
 export function EarnSection() {
   return (
-    <section className="relative overflow-hidden py-12 pb-28 md:pb-44">
+    <section className="relative overflow-hidden py-12 pb-24 md:pb-32">
       {/* Ambient radial blur */}
       <div
         aria-hidden="true"
@@ -30,7 +30,7 @@ export function EarnSection() {
             >
               {/* Artwork */}
               <Reveal
-                x={isImageLeft ? -24 : 24}
+                x={isImageLeft ? -20 : 20}
                 y={0}
                 className={
                   isImageLeft
@@ -51,16 +51,16 @@ export function EarnSection() {
                     width={isImageLeft ? 580 : 971}
                     height={isImageLeft ? 580 : 620}
                     sizes="(max-width: 1024px) 90vw, 55vw"
-                    className="h-auto w-full object-contain drop-shadow-[0_24px_60px_rgba(1,7,37,0.65)]"
+                    className="h-auto w-full object-contain"
                   />
                 </div>
               </Reveal>
 
-              {/* Copy & Feature Highlights */}
+              {/* Copy & Native 46x46 Feature Icons */}
               <Reveal
-                x={isImageLeft ? 24 : -24}
+                x={isImageLeft ? 20 : -20}
                 y={0}
-                delay={0.1}
+                delay={0.08}
                 className={
                   isImageLeft
                     ? 'lg:col-span-5 lg:col-start-8'
@@ -78,15 +78,13 @@ export function EarnSection() {
                       key={item.label}
                       className="flex items-center gap-4 text-[16px] font-medium text-white md:text-[18px]"
                     >
-                      <span className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-[13px] bg-brand shadow-[0_8px_24px_-6px_rgba(3,40,238,0.8)]">
-                        <Image
-                          src={item.icon}
-                          alt=""
-                          width={46}
-                          height={46}
-                          className="h-[46px] w-[46px]"
-                        />
-                      </span>
+                      <Image
+                        src={item.icon}
+                        alt=""
+                        width={46}
+                        height={46}
+                        className="h-[46px] w-[46px] shrink-0"
+                      />
                       <span>{item.label}</span>
                     </li>
                   ))}

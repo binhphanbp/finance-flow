@@ -39,22 +39,20 @@ export function PortfolioSection() {
           </div>
         </Reveal>
 
-        {/* Iconic 3-column asymmetric FinanceFlow bento grid */}
+        {/* Iconic 3-column asymmetric FinanceFlow bento grid — native 68x68 SVGs */}
         <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 md:mt-16 md:grid-cols-2 lg:grid-cols-[0.68fr_1fr_0.68fr]">
           {/* Column 1 - Top */}
           <StaggerItem className="lg:col-start-1 lg:row-start-1">
-            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-11">
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-[20px] bg-brand">
-                <Image
-                  src={sendReceive.icon!}
-                  alt=""
-                  width={42}
-                  height={42}
-                  className="h-11 w-11"
-                />
-              </div>
+            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-12">
+              <Image
+                src={sendReceive.icon!}
+                alt=""
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px]"
+              />
               <div className="mt-6">
-                <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
+                <h3 className="text-[18px] font-bold uppercase tracking-[0.05em] text-white">
                   {sendReceive.title}
                 </h3>
                 <p className="mt-2.5 text-[16px] leading-[1.65] text-ink-muted">
@@ -66,18 +64,16 @@ export function PortfolioSection() {
 
           {/* Column 1 - Bottom */}
           <StaggerItem className="lg:col-start-1 lg:row-start-2">
-            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-11">
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-[20px] bg-brand">
-                <Image
-                  src={secureWallet.icon!}
-                  alt=""
-                  width={42}
-                  height={42}
-                  className="h-11 w-11"
-                />
-              </div>
+            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-12">
+              <Image
+                src={secureWallet.icon!}
+                alt=""
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px]"
+              />
               <div className="mt-6">
-                <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
+                <h3 className="text-[18px] font-bold uppercase tracking-[0.05em] text-white">
                   {secureWallet.title}
                 </h3>
                 <p className="mt-2.5 text-[16px] leading-[1.65] text-ink-muted">
@@ -89,9 +85,9 @@ export function PortfolioSection() {
 
           {/* Column 2 - Tall Featured Royal Blue Card */}
           <StaggerItem className="md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-            <div className="group flex h-full flex-col justify-between overflow-hidden rounded-[40px] border border-white/15 bg-brand px-7 pt-11 pb-0 shadow-[0_28px_70px_-20px_rgba(3,40,238,0.75)] md:px-9">
+            <div className="group flex h-full flex-col justify-between overflow-hidden rounded-[40px] bg-brand px-7 pt-12 pb-0 md:px-9">
               <div>
-                <h3 className="text-[20px] font-bold uppercase tracking-[0.06em] text-white">
+                <h3 className="text-[20px] font-bold uppercase tracking-[0.05em] text-white">
                   {mobileApp.title}
                 </h3>
                 <p className="mt-4 max-w-[390px] text-[16px] leading-[1.65] text-white/90">
@@ -114,18 +110,16 @@ export function PortfolioSection() {
 
           {/* Column 3 - Top */}
           <StaggerItem className="lg:col-start-3 lg:row-start-1">
-            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-11">
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-[20px] bg-brand">
-                <Image
-                  src={tradingCharts.icon!}
-                  alt=""
-                  width={42}
-                  height={42}
-                  className="h-11 w-11"
-                />
-              </div>
+            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-12">
+              <Image
+                src={tradingCharts.icon!}
+                alt=""
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px]"
+              />
               <div className="mt-6">
-                <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
+                <h3 className="text-[18px] font-bold uppercase tracking-[0.05em] text-white">
                   {tradingCharts.title}
                 </h3>
                 <p className="mt-2.5 text-[16px] leading-[1.65] text-ink-muted">
@@ -137,18 +131,16 @@ export function PortfolioSection() {
 
           {/* Column 3 - Bottom */}
           <StaggerItem className="lg:col-start-3 lg:row-start-2">
-            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-11">
-              <div className="flex h-[68px] w-[68px] items-center justify-center rounded-[20px] bg-brand">
-                <Image
-                  src={realTimeTrading.icon!}
-                  alt=""
-                  width={42}
-                  height={42}
-                  className="h-11 w-11"
-                />
-              </div>
+            <div className="ff-card ff-card-hover flex h-full flex-col justify-between p-8 md:px-7 md:py-12">
+              <Image
+                src={realTimeTrading.icon!}
+                alt=""
+                width={68}
+                height={68}
+                className="h-[68px] w-[68px]"
+              />
               <div className="mt-6">
-                <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
+                <h3 className="text-[18px] font-bold uppercase tracking-[0.05em] text-white">
                   {realTimeTrading.title}
                 </h3>
                 <p className="mt-2.5 text-[16px] leading-[1.65] text-ink-muted">
@@ -159,7 +151,7 @@ export function PortfolioSection() {
           </StaggerItem>
         </StaggerContainer>
 
-        <Reveal delay={0.15} className="mt-12 flex justify-center">
+        <Reveal delay={0.12} className="mt-12 flex justify-center">
           <Button onClick={() => openDownloadModal('ios')}>Download App</Button>
         </Reveal>
       </div>

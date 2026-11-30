@@ -16,8 +16,11 @@ export function Footer() {
 
   useEffect(() => {
     const onScroll = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setShowBackTop(scrollable > 300 && window.scrollY > Math.min(500, scrollable * 0.4));
+      const scrollable =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setShowBackTop(
+        scrollable > 300 && window.scrollY > Math.min(500, scrollable * 0.4)
+      );
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -32,9 +35,9 @@ export function Footer() {
   const rightMenu = NAV_ITEMS.slice(4);
 
   return (
-    <footer className="relative bg-surface pt-14 pb-9 border-t border-white/6">
+    <footer className="relative bg-surface pt-14 pb-9">
       <div className="ff-container">
-        {/* Top bar: Logo + Socials */}
+        {/* Top bar: Logo + Native 36x36 Social Icons */}
         <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
           <Link
             href="/"
@@ -58,7 +61,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Follow FinanceFlow on ${social.name}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 transition-all duration-300 hover:scale-105 hover:bg-brand"
+                className="inline-flex transition-opacity duration-300 hover:opacity-75"
               >
                 <Image
                   src={social.icon}
@@ -74,7 +77,6 @@ export function Footer() {
 
         {/* Middle grid: Menu + Download Card */}
         <div className="mt-14 grid grid-cols-1 gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-7">
-          {/* Menu column */}
           <div className="lg:col-span-4 xl:col-span-3">
             <h3 className="border-b border-white/80 pb-6 text-[18px] font-bold uppercase tracking-[0.06em] text-white">
               Menu
@@ -108,13 +110,13 @@ export function Footer() {
           </div>
 
           {/* Download Application Card */}
-          <div className="rounded-[40px] border border-white/8 bg-white/10 p-8 backdrop-blur-sm md:p-10 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
+          <div className="rounded-[40px] bg-white/10 p-8 md:p-11 lg:col-span-7 lg:col-start-6 xl:col-span-6 xl:col-start-7">
             <h4 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
               Download our Application
             </h4>
             <p className="mt-3 max-w-md text-[16px] leading-relaxed text-ink-muted">
-              Trade 350+ digital assets, automate daily rewards, and monitor real-time
-              markets from anywhere in the world.
+              Manage your crypto holdings, monitor live markets, and earn daily
+              rewards on iOS and Android.
             </p>
             <div className="mt-6 flex flex-col gap-4 sm:flex-row">
               <Button
@@ -135,14 +137,28 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar */}
+        {/* Bottom bar — clean copyright & subtle utility links */}
         <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/25 pt-7 text-center sm:flex-row sm:pr-16 lg:mt-28">
           <p className="text-[15px] text-ink-muted">
             © {new Date().getFullYear()} FinanceFlow, Inc. All rights reserved.
           </p>
-          <p className="text-sm text-ink-subtle">
-            Built with Next.js, TypeScript & Tailwind CSS
-          </p>
+          <div className="flex items-center gap-6 text-[13px] uppercase tracking-[0.08em] text-ink-subtle">
+            <Link href="/tokens" className="transition-colors hover:text-white">
+              Markets
+            </Link>
+            <Link
+              href="/portfolio"
+              className="transition-colors hover:text-white"
+            >
+              Sandbox
+            </Link>
+            <Link
+              href="/contact"
+              className="transition-colors hover:text-white"
+            >
+              Support
+            </Link>
+          </div>
         </div>
       </div>
 
@@ -152,7 +168,7 @@ export function Footer() {
         onClick={scrollToTop}
         aria-label="Scroll back to top"
         className={cn(
-          'fixed right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-[0_12px_30px_-5px_rgba(3,40,238,0.85)] transition-all duration-300 hover:bg-white hover:text-brand cursor-pointer md:right-8',
+          'fixed right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white transition-all duration-300 hover:bg-white hover:text-brand cursor-pointer md:right-8',
           showBackTop
             ? 'bottom-6 translate-y-0 opacity-100'
             : 'pointer-events-none -bottom-16 translate-y-4 opacity-0'

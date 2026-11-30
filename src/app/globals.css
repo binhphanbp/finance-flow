@@ -1,17 +1,16 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand Colors (faithful to FinanceFlow's iconic midnight navy & royal blue) */
+  /* Faithful FinanceFlow palette: deep midnight navy, architectural surface, royal blue */
   --color-canvas: #010725;
   --color-surface: #010d50;
-  --color-surface-elevated: #061466;
+  --color-surface-elevated: #051463;
   --color-brand: #0328ee;
   --color-brand-hover: #00116a;
-  --color-brand-glow: #1b42ff;
   --color-ink: #ffffff;
   --color-ink-muted: #c8d2f0;
   --color-ink-subtle: #8d9bc9;
-  --color-danger: #ff3b5c;
+  --color-danger: #ff4564;
   --color-success: #16d99a;
 
   /* Typography */
@@ -20,9 +19,6 @@
   /* Radii */
   --radius-card: 2.5rem; /* 40px signature FinanceFlow card radius */
   --radius-pill: 9999px;
-
-  /* Spacing / Layout */
-  --spacing-container: 78.375rem; /* 1198px + 56px padding = 1254px */
 }
 
 :root {
@@ -56,7 +52,6 @@ body {
   color: #ffffff;
 }
 
-/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }
@@ -74,7 +69,7 @@ body {
   background: #0328ee;
 }
 
-/* Reusable container matching original 1198px inner grid */
+/* Container matching original 1198px inner grid */
 .ff-container {
   width: 100%;
   max-width: 1254px;
@@ -88,18 +83,18 @@ body {
   }
 }
 
-/* Fluid heading utilities faithfully preserving original proportions */
+/* Fluid heading scale matching original FinanceFlow proportions */
 .ff-h1 {
   font-size: clamp(2.375rem, 4.6vw + 0.5rem, 4.125rem); /* 38px -> 66px */
   line-height: 1.18;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   font-weight: 700;
 }
 
 .ff-h2 {
   font-size: clamp(1.75rem, 2.5vw + 0.55rem, 2.625rem); /* 28px -> 42px */
-  line-height: 1.26;
-  letter-spacing: -0.015em;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
   font-weight: 700;
 }
 
@@ -109,25 +104,19 @@ body {
   font-weight: 700;
 }
 
-/* Glass & elevated card polish */
+/* Clean architectural FinTech cards — flat surface, refined hairline border, restrained hover */
 .ff-card {
   background-color: var(--color-surface);
   border-radius: var(--radius-card);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  transition: border-color 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: border-color 0.3s ease, background-color 0.3s ease;
 }
 
 .ff-card-hover:hover {
-  border-color: rgba(3, 40, 238, 0.65);
-  box-shadow: 0 24px 64px -20px rgba(3, 40, 238, 0.35);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
-/* Ambient radial glow helpers */
-.ff-glow-blue {
-  background: radial-gradient(
-    circle,
-    rgba(3, 40, 238, 0.42) 0%,
-    rgba(1, 13, 80, 0.16) 45%,
-    rgba(1, 7, 37, 0) 72%
-  );
+/* Prevent numeric jitter during live price ticks */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

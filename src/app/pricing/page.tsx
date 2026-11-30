@@ -15,7 +15,7 @@ export default function PricingPage() {
     <section className="relative pt-[124px] pb-24 md:pt-[156px] md:pb-32">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 -z-10 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-brand/20 blur-[130px]"
+        className="pointer-events-none absolute -top-20 left-1/2 -z-10 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-brand/16 blur-[130px]"
       />
 
       <div className="ff-container">
@@ -27,24 +27,19 @@ export default function PricingPage() {
           </p>
         </Reveal>
 
-        {/* Feature Highlights Bar */}
+        {/* Native 68x68 feature highlights matching original FinanceFlow pricing bar */}
         <Reveal delay={0.08}>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between">
             {PRICING_HIGHLIGHTS.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center gap-4 rounded-3xl border border-white/8 bg-surface/60 px-5 py-4"
-              >
-                <div className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-[16px] bg-brand">
-                  <Image
-                    src={item.icon}
-                    alt=""
-                    width={36}
-                    height={36}
-                    className="h-9 w-9"
-                  />
-                </div>
-                <p className="text-[16px] font-medium text-white">
+              <div key={item.label} className="flex items-center gap-5">
+                <Image
+                  src={item.icon}
+                  alt=""
+                  width={68}
+                  height={68}
+                  className="h-[62px] w-[62px] shrink-0 md:h-[68px] md:w-[68px]"
+                />
+                <p className="whitespace-nowrap text-[17px] font-medium text-white">
                   {item.label}
                 </p>
               </div>

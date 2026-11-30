@@ -7,16 +7,16 @@ export type ButtonSize = 'md' | 'sm';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    'bg-brand text-white border-transparent hover:bg-white hover:text-brand shadow-[0_12px_32px_-8px_rgba(3,40,238,0.6)] hover:shadow-[0_14px_34px_-8px_rgba(255,255,255,0.35)]',
+    'bg-brand text-white border-transparent hover:bg-white hover:text-brand',
   transparent:
-    'bg-white/10 text-white border-white/15 backdrop-blur-sm hover:bg-brand hover:border-brand hover:text-white',
+    'bg-white/10 text-white border-white/10 hover:bg-brand hover:border-brand hover:text-white',
   white:
-    'bg-white text-brand border-white hover:bg-brand-hover hover:border-brand-hover hover:text-white shadow-[0_12px_28px_-8px_rgba(1,7,37,0.35)]',
+    'bg-white text-brand border-white hover:bg-brand-hover hover:border-brand-hover hover:text-white',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
   md: 'h-[66px] md:h-[70px] px-8 text-[15px] md:text-[16px]',
-  sm: 'h-[54px] px-7 text-[14px] md:text-[15px]',
+  sm: 'h-[52px] px-7 text-[14px]',
 };
 
 export function buttonClasses({
@@ -29,7 +29,7 @@ export function buttonClasses({
   className?: string;
 }) {
   return cn(
-    'inline-flex items-center justify-center gap-2.5 rounded-full border font-bold uppercase tracking-[0.1em] whitespace-nowrap transition-all duration-300 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none',
+    'inline-flex items-center justify-center gap-2.5 rounded-full border font-bold uppercase tracking-[0.1em] whitespace-nowrap transition-colors duration-300 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:scale-[0.985] disabled:opacity-60 disabled:pointer-events-none',
     VARIANT_CLASSES[variant],
     SIZE_CLASSES[size],
     className
@@ -59,7 +59,8 @@ export function Button({
   );
 }
 
-interface LinkButtonProps extends Omit<ComponentPropsWithoutRef<typeof Link>, 'className'> {
+interface LinkButtonProps
+  extends Omit<ComponentPropsWithoutRef<typeof Link>, 'className'> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;

@@ -7,7 +7,6 @@ import {
   ArrowUpDown,
   BarChart3,
   ExternalLink,
-  Radio,
   Search,
   Star,
   TrendingDown,
@@ -152,29 +151,22 @@ export function TokensTable() {
     <div className="mt-12">
       {/* Live Market KPI Bar */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-[26px] border border-white/10 bg-surface/85 p-5">
+        <div className="ff-card p-6">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Market Feed
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+              Market Cap
             </span>
-            <span
-              className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-widest',
-                wsConnected
-                  ? 'bg-emerald-500/15 text-emerald-300'
-                  : 'bg-blue-500/20 text-blue-200'
-              )}
-            >
-              <Radio
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+              <span
                 className={cn(
-                  'h-3 w-3',
-                  wsConnected && 'animate-pulse text-emerald-400'
+                  'h-1.5 w-1.5 rounded-full',
+                  wsConnected ? 'bg-emerald-400' : 'bg-blue-400'
                 )}
               />
-              {wsConnected ? 'Live WS' : source}
+              {wsConnected ? 'Live' : source}
             </span>
           </div>
-          <p className="mt-2.5 text-2xl font-bold text-white">
+          <p className="tabular-nums mt-2.5 text-2xl font-bold text-white">
             {formatPrice(marketStats.totalMarketCap, { compact: true })}
           </p>
           <p className="mt-1 text-xs text-ink-subtle">
@@ -398,7 +390,7 @@ export function TokensTable() {
                   </span>
                   <p
                     className={cn(
-                      'text-[16px] font-bold transition-colors',
+                      'tabular-nums text-[16px] font-bold transition-colors',
                       flash === 'up'
                         ? 'text-emerald-300'
                         : flash === 'down'
