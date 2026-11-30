@@ -6,6 +6,8 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss)
 
+**Live Demo**: [https://finance-flow-xi-dusky.vercel.app](https://finance-flow-xi-dusky.vercel.app)
+
 > **Engineering Case Study**: Re-architecting a 3-year-old static HTML/SCSS/Grunt marketing site into a full-featured **Next.js 16 App Router FinTech platform** featuring live cryptocurrency WebSocket streaming, interactive financial charts, a `$10,000` paper-trading portfolio sandbox, staking yield projections, global `⌘K` command search, and dual `USD ⇄ VND` currency support.
 
 ---

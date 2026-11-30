@@ -9,7 +9,7 @@ export const SITE_CONFIG = {
   tagline: 'Buy, trade, and hold 350+ cryptocurrencies',
   description:
     'Manage your crypto portfolio effortlessly with FinanceFlow. Track real-time markets, trade 350+ digital assets, earn daily staking rewards, and secure your wealth with bank-grade encryption.',
-  url: 'https://finance-flow.vercel.app',
+  url: 'https://finance-flow-xi-dusky.vercel.app',
   ogImage: '/img/hinh-thumbnail-facebook.jpg',
   youtubeDemoId: 'VJ5WoHkrXdI',
 } as const;
