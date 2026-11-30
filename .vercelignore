@@ -1,0 +1,9 @@
+.legacy-source
+.git
+.github
+.vscode
+.idea
+.history
+.qodo
+node_modules
+.next
