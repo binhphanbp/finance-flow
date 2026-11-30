@@ -28,8 +28,8 @@ export function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const leftMenu = NAV_ITEMS.slice(0, 3);
-  const rightMenu = NAV_ITEMS.slice(3, 6);
+  const leftMenu = NAV_ITEMS.slice(0, 4);
+  const rightMenu = NAV_ITEMS.slice(4);
 
   return (
     <footer className="relative bg-surface pt-14 pb-9 border-t border-white/6">
@@ -136,7 +136,7 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/25 pt-7 text-center sm:flex-row lg:mt-28">
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/25 pt-7 text-center sm:flex-row sm:pr-16 lg:mt-28">
           <p className="text-[15px] text-ink-muted">
             © {new Date().getFullYear()} FinanceFlow, Inc. All rights reserved.
           </p>

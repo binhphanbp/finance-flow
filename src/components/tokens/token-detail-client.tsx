@@ -1,0 +1,716 @@
+'use client';
+
+import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Radio,
+  Star,
+  TrendingDown,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react';
+import type { TokenItem } from '@/data/tokens';
+import {
+  calculateTradeSummary,
+  convertUsd,
+  type ChartPoint,
+  type ChartTimeframe,
+} from '@/lib/finance';
+import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
+import { TokenAvatar } from '@/components/tokens/tokens-table';
+import { cn } from '@/lib/utils';
+
+const TIMEFRAMES: { label: string; value: ChartTimeframe }[] = [
+  { label: '24H', value: '1' },
+  { label: '7D', value: '7' },
+  { label: '30D', value: '30' },
+  { label: '1Y', value: '365' },
+];
+
+interface TokenDetailClientProps {
+  initialToken: TokenItem;
+  initialPoints: ChartPoint[];
+  initialChartSource: 'coingecko' | 'simulated';
+}
+
+export function TokenDetailClient({
+  initialToken,
+  initialPoints,
+  initialChartSource,
+}: TokenDetailClientProps) {
+  const {
+    getTokenById,
+    wsConnected,
+    currency,
+    formatPrice,
+    portfolio,
+    isWatchlisted,
+    toggleWatchlist,
+    executeTrade,
+  } = useMarketPortfolio();
+
+  const token = getTokenById(initialToken.id) ?? initialToken;
+  const starred = isWatchlisted(token.id);
+  const holding = portfolio.valuations.find((v) => v.tokenId === token.id);
+
+  // Chart state
+  const [timeframe, setTimeframe] = useState<ChartTimeframe>('7');
+  const [points, setPoints] = useState<ChartPoint[]>(initialPoints);
+  const [chartSource, setChartSource] = useState<'coingecko' | 'simulated'>(
+    initialChartSource
+  );
+  const [loadingChart, setLoadingChart] = useState(false);
+  const requestIdRef = useRef(0);
+
+  // Paper Trade Simulator state
+  const [side, setSide] = useState<'buy' | 'sell'>('buy');
+  const [amountInput, setAmountInput] = useState('500');
+  const [tradeFeedback, setTradeFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const handleTimeframeChange = async (nextTf: ChartTimeframe) => {
+    setTimeframe(nextTf);
+    requestIdRef.current += 1;
+    const reqId = requestIdRef.current;
+
+    if (nextTf === '7') {
+      setPoints(initialPoints);
+      setChartSource(initialChartSource);
+      setLoadingChart(false);
+      return;
+    }
+
+    setLoadingChart(true);
+    try {
+      const res = await fetch(
+        `/api/market/${encodeURIComponent(token.id)}/chart?days=${nextTf}`
+      );
+      if (!res.ok) return;
+      const json = (await res.json()) as {
+        points?: ChartPoint[];
+        source?: 'coingecko' | 'simulated';
+      };
+      if (
+        requestIdRef.current === reqId &&
+        Array.isArray(json.points) &&
+        json.points.length > 0
+      ) {
+        setPoints(json.points);
+        if (json.source) setChartSource(json.source);
+      }
+    } finally {
+      if (requestIdRef.current === reqId) {
+        setLoadingChart(false);
+      }
+    }
+  };
+
+  const chartStats = useMemo(() => {
+    if (points.length < 2) {
+      return {
+        periodChange: token.change24h,
+        periodHigh: token.high24h,
+        periodLow: token.low24h,
+      };
+    }
+    const first = points[0].price;
+    const last = points[points.length - 1].price;
+    const periodChange = first > 0 ? ((last - first) / first) * 100 : 0;
+    let periodHigh = points[0].price;
+    let periodLow = points[0].price;
+    for (const p of points) {
+      if (p.price > periodHigh) periodHigh = p.price;
+      if (p.price < periodLow) periodLow = p.price;
+    }
+    return { periodChange, periodHigh, periodLow };
+  }, [points, token.change24h, token.high24h, token.low24h]);
+
+  const positive = chartStats.periodChange >= 0;
+
+  const displayChartData = useMemo(
+    () =>
+      points.map((pt) => ({
+        label: pt.label,
+        price: Number(convertUsd(pt.price, currency).toFixed(currency === 'VND' ? 0 : 4)),
+        priceUsd: pt.price,
+      })),
+    [points, currency]
+  );
+
+  const amountUsd = Math.max(0, Number(amountInput) || 0);
+  const tradeSummary = useMemo(
+    () =>
+      calculateTradeSummary({
+        side,
+        amountUsd,
+        tokenPriceUsd: token.price,
+      }),
+    [side, amountUsd, token.price]
+  );
+
+  const maxAvailableUsd =
+    side === 'buy'
+      ? portfolio.cashUsd
+      : (holding?.quantity ?? 0) * token.price;
+
+  const applyPercent = (pct: number) => {
+    const val = Math.floor(maxAvailableUsd * pct * 100) / 100;
+    setAmountInput(val > 0 ? val.toFixed(2) : '0');
+    setTradeFeedback(null);
+  };
+
+  const handleTradeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const res = executeTrade({
+      tokenId: token.id,
+      side,
+      amountUsd,
+    });
+    if (!res.ok) {
+      setTradeFeedback({
+        type: 'error',
+        message: res.error ?? 'Order failed.',
+      });
+      return;
+    }
+
+    setTradeFeedback({
+      type: 'success',
+      message: `${side === 'buy' ? 'Bought' : 'Sold'} ${res.transaction!.quantity.toFixed(
+        token.price > 100 ? 5 : 3
+      )} ${token.symbol} at ${formatPrice(token.price)}!`,
+    });
+  };
+
+  const supplyPercent = token.maxSupply
+    ? Math.min(100, (token.circulatingSupply / token.maxSupply) * 100)
+    : null;
+  const athDrawdown = ((token.price - token.allTimeHigh) / token.allTimeHigh) * 100;
+
+  return (
+    <div className="pt-[120px] pb-24 md:pt-[148px] md:pb-32">
+      <div className="ff-container">
+        {/* Top Breadcrumb */}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <Link
+            href="/tokens"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-ink-muted transition-colors hover:text-white"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to Live Markets
+          </Link>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => toggleWatchlist(token.id)}
+              className={cn(
+                'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer',
+                starred
+                  ? 'border-amber-400/50 bg-amber-400/15 text-amber-300'
+                  : 'border-white/12 bg-surface text-white hover:border-brand'
+              )}
+            >
+              <Star
+                className={cn(
+                  'h-3.5 w-3.5',
+                  starred && 'fill-amber-400 text-amber-400'
+                )}
+              />
+              {starred ? 'Watchlisted' : 'Watchlist'}
+            </button>
+            <a
+              href={token.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-10 items-center gap-1.5 rounded-full border border-white/12 bg-surface px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-brand"
+            >
+              Website
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </div>
+
+        {/* Main 12-Col Layout */}
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Left 8 Cols: Price Header + Interactive Chart + Fundamentals */}
+          <div className="space-y-8 lg:col-span-8">
+            <div className="ff-card p-6 md:p-9">
+              {/* Token Identity & Live Price */}
+              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                <div className="flex items-center gap-4">
+                  <TokenAvatar token={token} />
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h1 className="text-2xl font-bold text-white md:text-3xl">
+                        {token.name}
+                      </h1>
+                      <span className="rounded-full border border-white/15 bg-canvas px-3 py-1 text-xs font-bold uppercase tracking-wider text-blue-200">
+                        {token.symbol}
+                      </span>
+                      <span className="rounded-full bg-brand/25 px-3 py-1 text-xs font-semibold text-blue-200">
+                        {token.category}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-baseline gap-3">
+                      <span className="text-3xl font-bold tracking-tight text-white md:text-4xl">
+                        {formatPrice(token.price)}
+                      </span>
+                      <span
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold',
+                          positive
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-300'
+                        )}
+                      >
+                        {positive ? (
+                          <TrendingUp className="h-3.5 w-3.5" />
+                        ) : (
+                          <TrendingDown className="h-3.5 w-3.5" />
+                        )}
+                        {positive ? '+' : ''}
+                        {chartStats.periodChange.toFixed(2)}% ({TIMEFRAMES.find((t) => t.value === timeframe)?.label})
+                      </span>
+                      {wsConnected ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-widest text-emerald-300">
+                          <Radio className="h-3 w-3 animate-pulse" />
+                          Live
+                        </span>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Timeframe Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Chart timeframe"
+                  className="inline-flex self-start rounded-full border border-white/10 bg-canvas p-1 sm:self-end"
+                >
+                  {TIMEFRAMES.map((tf) => (
+                    <button
+                      key={tf.value}
+                      type="button"
+                      role="tab"
+                      aria-selected={timeframe === tf.value}
+                      onClick={() => handleTimeframeChange(tf.value)}
+                      className={cn(
+                        'rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
+                        timeframe === tf.value
+                          ? 'bg-brand text-white shadow'
+                          : 'text-ink-muted hover:text-white'
+                      )}
+                    >
+                      {tf.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recharts Interactive Area Chart */}
+              <div className="relative mt-8 h-[310px] w-full md:h-[360px]">
+                {loadingChart ? (
+                  <div className="flex h-full items-center justify-center rounded-3xl bg-canvas/50">
+                    <Loader2 className="h-7 w-7 animate-spin text-brand" />
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={displayChartData}
+                      margin={{ top: 10, right: 6, left: 0, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="tokenPriceGrad"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="0%"
+                            stopColor={positive ? '#16d99a' : '#ff3b5c'}
+                            stopOpacity={0.38}
+                          />
+                          <stop
+                            offset="100%"
+                            stopColor={positive ? '#16d99a' : '#ff3b5c'}
+                            stopOpacity={0.01}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid
+                        strokeDasharray="4 4"
+                        stroke="rgba(255,255,255,0.07)"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="label"
+                        tick={{ fill: '#8d9bc9', fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={28}
+                      />
+                      <YAxis
+                        hide
+                        domain={['dataMin * 0.985', 'dataMax * 1.015']}
+                      />
+                      <Tooltip
+                        content={({ active, payload }) => {
+                          if (!active || !payload?.length) return null;
+                          const pt = payload[0].payload as {
+                            label: string;
+                            priceUsd: number;
+                          };
+                          return (
+                            <div className="rounded-2xl border border-white/15 bg-canvas px-4 py-3 text-xs shadow-2xl">
+                              <p className="font-semibold text-ink-subtle">
+                                {pt.label}
+                              </p>
+                              <p className="mt-1 text-base font-bold text-white">
+                                {formatPrice(pt.priceUsd)}
+                              </p>
+                            </div>
+                          );
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="price"
+                        stroke={positive ? '#16d99a' : '#ff3b5c'}
+                        strokeWidth={2.5}
+                        fill="url(#tokenPriceGrad)"
+                        isAnimationActive={false}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                )}
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-ink-subtle">
+                <div className="flex items-center gap-5">
+                  <span>
+                    Period High:{' '}
+                    <strong className="text-white">
+                      {formatPrice(chartStats.periodHigh)}
+                    </strong>
+                  </span>
+                  <span>
+                    Period Low:{' '}
+                    <strong className="text-white">
+                      {formatPrice(chartStats.periodLow)}
+                    </strong>
+                  </span>
+                </div>
+                <span className="uppercase tracking-wider">
+                  Chart source:{' '}
+                  {chartSource === 'coingecko'
+                    ? 'CoinGecko Market API'
+                    : 'Modelled Live Curve'}
+                </span>
+              </div>
+            </div>
+
+            {/* Market Fundamentals Grid */}
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="ff-card p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  Market Cap
+                </p>
+                <p className="mt-2 text-xl font-bold text-white">
+                  {formatPrice(token.marketCap, { compact: true })}
+                </p>
+              </div>
+
+              <div className="ff-card p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  24h Volume
+                </p>
+                <p className="mt-2 text-xl font-bold text-white">
+                  {formatPrice(token.volume24h, { compact: true })}
+                </p>
+              </div>
+
+              <div className="ff-card p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  All-Time High
+                </p>
+                <p className="mt-2 text-xl font-bold text-white">
+                  {formatPrice(token.allTimeHigh)}
+                </p>
+                <p className="mt-1 text-xs text-ink-subtle">
+                  {athDrawdown.toFixed(1)}% from peak
+                </p>
+              </div>
+
+              <div className="ff-card p-6 sm:col-span-2">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                    Circulating Supply
+                  </p>
+                  {supplyPercent !== null ? (
+                    <span className="text-xs font-bold text-blue-300">
+                      {supplyPercent.toFixed(1)}% Mined
+                    </span>
+                  ) : null}
+                </div>
+                <p className="mt-2 text-xl font-bold text-white">
+                  {new Intl.NumberFormat('en-US', {
+                    notation: 'compact',
+                    maximumFractionDigits: 2,
+                  }).format(token.circulatingSupply)}{' '}
+                  {token.symbol}
+                  {token.maxSupply ? (
+                    <span className="ml-2 text-sm font-normal text-ink-subtle">
+                      / {new Intl.NumberFormat('en-US', { notation: 'compact' }).format(token.maxSupply)} max
+                    </span>
+                  ) : null}
+                </p>
+                {supplyPercent !== null ? (
+                  <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-canvas">
+                    <div
+                      className="h-full rounded-full bg-brand"
+                      style={{ width: `${supplyPercent}%` }}
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="ff-card p-6">
+                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                  Staking Yield
+                </p>
+                <p className="mt-2 text-xl font-bold text-emerald-400">
+                  {token.stakingApy ? `${token.stakingApy}% APY` : 'Spot Only'}
+                </p>
+                <p className="mt-1 text-xs text-ink-subtle">
+                  {token.stakingApy
+                    ? 'Daily compounding enabled'
+                    : 'Zero-fee cold custody'}
+                </p>
+              </div>
+            </div>
+
+            {/* About Asset */}
+            <div className="ff-card p-7 md:p-9">
+              <h2 className="text-xl font-bold text-white">
+                About {token.name}
+              </h2>
+              <p className="mt-3 text-[16px] leading-[1.75] text-ink-muted">
+                {token.description}
+              </p>
+            </div>
+          </div>
+
+          {/* Right 4 Cols: Instant Paper Trade Simulator */}
+          <div className="lg:col-span-4">
+            <div className="ff-card sticky top-28 p-6 md:p-7">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-emerald-300">
+                    <Wallet className="h-3 w-3" />
+                    Paper Trading Sandbox
+                  </span>
+                  <h2 className="mt-2.5 text-xl font-bold text-white">
+                    Trade {token.symbol}
+                  </h2>
+                </div>
+              </div>
+
+              {/* Buy / Sell Tabs */}
+              <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-full bg-canvas p-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSide('buy');
+                    setTradeFeedback(null);
+                  }}
+                  className={cn(
+                    'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer',
+                    side === 'buy'
+                      ? 'bg-emerald-500 text-canvas shadow'
+                      : 'text-ink-muted hover:text-white'
+                  )}
+                >
+                  Buy
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSide('sell');
+                    setTradeFeedback(null);
+                  }}
+                  className={cn(
+                    'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer',
+                    side === 'sell'
+                      ? 'bg-rose-500 text-white shadow'
+                      : 'text-ink-muted hover:text-white'
+                  )}
+                >
+                  Sell
+                </button>
+              </div>
+
+              {/* Available Balance */}
+              <div className="mt-5 flex items-center justify-between rounded-2xl bg-canvas/70 px-4 py-3 text-xs">
+                <span className="text-ink-subtle">
+                  {side === 'buy' ? 'Paper Cash Available' : `Your ${token.symbol} Holding`}
+                </span>
+                <span className="font-bold text-white">
+                  {side === 'buy'
+                    ? formatPrice(portfolio.cashUsd)
+                    : `${(holding?.quantity ?? 0).toFixed(token.price > 100 ? 5 : 3)} ${token.symbol}`}
+                </span>
+              </div>
+
+              <form onSubmit={handleTradeSubmit} className="mt-5 space-y-5">
+                <div>
+                  <label
+                    htmlFor="trade-amount-usd"
+                    className="mb-2 block text-xs font-bold uppercase tracking-wider text-ink-subtle"
+                  >
+                    Order Amount (USD Base)
+                  </label>
+                  <div className="relative">
+                    <span className="pointer-events-none absolute top-1/2 left-5 -translate-y-1/2 text-base font-bold text-ink-subtle">
+                      $
+                    </span>
+                    <input
+                      id="trade-amount-usd"
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={amountInput}
+                      onChange={(e) => {
+                        setAmountInput(e.target.value);
+                        setTradeFeedback(null);
+                      }}
+                      className="h-[56px] w-full rounded-2xl border border-white/12 bg-canvas pr-16 pl-10 text-lg font-bold text-white outline-none transition-colors focus:border-brand"
+                    />
+                    <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold text-ink-subtle">
+                      USD
+                    </span>
+                  </div>
+
+                  {/* Quick percentage pills */}
+                  <div className="mt-3 grid grid-cols-4 gap-2">
+                    {[0.25, 0.5, 0.75, 1].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => applyPercent(pct)}
+                        className="rounded-full bg-canvas/80 py-1.5 text-xs font-bold text-ink-muted transition-colors hover:bg-brand hover:text-white cursor-pointer"
+                      >
+                        {pct === 1 ? 'MAX' : `${pct * 100}%`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Order Preview Breakdown */}
+                <div className="space-y-2.5 rounded-2xl border border-white/8 bg-canvas/65 p-4 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-ink-subtle">Live Market Price</span>
+                    <span className="font-semibold text-white">
+                      {formatPrice(token.price)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-subtle">
+                      Est. {token.symbol} {side === 'buy' ? 'Received' : 'Sold'}
+                    </span>
+                    <span className="font-bold text-white">
+                      {tradeSummary.quantity.toFixed(token.price > 100 ? 6 : 4)}{' '}
+                      {token.symbol}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-ink-subtle">Platform Fee (0.1%)</span>
+                    <span className="text-ink-muted">
+                      {formatPrice(tradeSummary.feeUsd)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between border-t border-white/10 pt-2.5 text-sm">
+                    <span className="font-bold text-white">
+                      {side === 'buy' ? 'Total Cost' : 'Net Proceeds'}
+                    </span>
+                    <span className="font-bold text-white">
+                      {formatPrice(tradeSummary.netUsd)}
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className={cn(
+                    'flex h-[56px] w-full items-center justify-center rounded-full text-sm font-bold uppercase tracking-widest transition-all cursor-pointer active:scale-[0.98]',
+                    side === 'buy'
+                      ? 'bg-emerald-500 text-canvas hover:bg-emerald-400'
+                      : 'bg-rose-500 text-white hover:bg-rose-400'
+                  )}
+                >
+                  Simulate {side === 'buy' ? 'Buy' : 'Sell'} {token.symbol}
+                </button>
+              </form>
+
+              {tradeFeedback ? (
+                <div
+                  role="status"
+                  className={cn(
+                    'mt-4 rounded-2xl border p-4 text-xs leading-relaxed',
+                    tradeFeedback.type === 'success'
+                      ? 'border-emerald-400/30 bg-emerald-500/15 text-emerald-200'
+                      : 'border-rose-400/30 bg-rose-500/15 text-rose-200'
+                  )}
+                >
+                  <div className="flex items-start gap-2">
+                    {tradeFeedback.type === 'success' ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                    ) : null}
+                    <div>
+                      <p className="font-semibold">{tradeFeedback.message}</p>
+                      {tradeFeedback.type === 'success' ? (
+                        <Link
+                          href="/portfolio"
+                          className="mt-1.5 inline-block font-bold text-white underline underline-offset-4"
+                        >
+                          View updated Portfolio & PnL →
+                        </Link>
+                      ) : null}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-5 border-t border-white/10 pt-4 text-center">
+                <Link
+                  href="/portfolio"
+                  className="text-xs font-bold uppercase tracking-widest text-blue-300 transition-colors hover:text-white"
+                >
+                  Open Full Portfolio Workspace →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

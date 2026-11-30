@@ -3,9 +3,9 @@ import { TokensTable } from '@/components/tokens/tokens-table';
 import { Reveal } from '@/components/ui/motion';
 
 export const metadata: Metadata = {
-  title: 'Tokens',
+  title: 'Live Crypto Markets & Tokens',
   description:
-    'Explore top cryptocurrencies supported on FinanceFlow with market capitalization, 24-hour trading volume, 7-day trendlines, and official links.',
+    'Track live cryptocurrency prices, 24-hour market changes, 7-day trendlines, watchlist favorites, and open interactive charts on FinanceFlow.',
 };
 
 export default function TokensPage() {
@@ -17,11 +17,12 @@ export default function TokensPage() {
       />
 
       <div className="ff-container">
-        <Reveal className="mx-auto max-w-[580px] text-center">
-          <h1 className="ff-h1 text-white">Tokens</h1>
+        <Reveal className="mx-auto max-w-[640px] text-center">
+          <h1 className="ff-h1 text-white">Live Crypto Markets</h1>
           <p className="mt-4 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
-            Explore leading Layer 1, payment, and DeFi tokens available to buy,
-            trade, and stake across FinanceFlow with transparent market metrics.
+            Stream real-time prices across 18 leading digital assets, star your
+            watchlist favorites, and click any asset to inspect interactive
+            charts & simulate trades.
           </p>
         </Reveal>
 

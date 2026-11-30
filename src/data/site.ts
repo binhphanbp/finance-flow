@@ -1,6 +1,7 @@
 export interface NavItem {
   label: string;
   href: string;
+  badge?: string;
 }
 
 export const SITE_CONFIG = {
@@ -15,11 +16,12 @@ export const SITE_CONFIG = {
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Pricing', href: '/pricing' },
   { label: 'Tokens', href: '/tokens' },
+  { label: 'Portfolio', href: '/portfolio', badge: 'Live' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Contact Us', href: '/contact' },
+  { label: 'About', href: '/about' },
+  { label: 'Contact', href: '/contact' },
 ];
 
 export const INVESTOR_LOGOS = [

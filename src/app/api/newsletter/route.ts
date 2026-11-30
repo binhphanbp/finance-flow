@@ -1,7 +1,24 @@
 import { NextResponse } from 'next/server';
 import { newsletterSchema } from '@/lib/schemas';
+import { checkRateLimit } from '@/lib/rate-limit';
 
 export async function POST(request: Request) {
+  const forwarded = request.headers.get('x-forwarded-for');
+  const clientIp = forwarded?.split(',')[0]?.trim() || 'local';
+  const rate = checkRateLimit(`newsletter:${clientIp}`, 5, 60_000);
+
+  if (!rate.allowed) {
+    return NextResponse.json(
+      {
+        error: `Too many requests. Please wait ${rate.retryAfterSeconds} seconds before trying again.`,
+      },
+      {
+        status: 429,
+        headers: { 'Retry-After': String(rate.retryAfterSeconds) },
+      }
+    );
+  }
+
   try {
     const body: unknown = await request.json();
     const parsed = newsletterSchema.safeParse(body);

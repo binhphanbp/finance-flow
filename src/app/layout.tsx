@@ -3,7 +3,9 @@ import { DM_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { SITE_CONFIG } from '@/data/site';
 import { MotionProvider } from '@/components/ui/motion';
+import { MarketPortfolioProvider } from '@/components/providers/market-portfolio-provider';
 import { DownloadModalProvider } from '@/components/layout/download-modal';
+import { CommandPaletteProvider } from '@/components/layout/command-palette';
 import { ScrollProgress } from '@/components/layout/scroll-progress';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -37,7 +39,7 @@ export const metadata: Metadata = {
     'bitcoin',
     'ethereum',
     'trading platform',
-    'crypto portfolio',
+    'crypto portfolio simulator',
     'DeFi',
   ],
   openGraph: {
@@ -72,12 +74,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={dmSans.variable}>
       <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-brand selection:text-white">
         <MotionProvider>
-          <DownloadModalProvider>
-            <ScrollProgress />
-            <Header />
-            <main className="relative overflow-x-clip">{children}</main>
-            <Footer />
-          </DownloadModalProvider>
+          <MarketPortfolioProvider>
+            <DownloadModalProvider>
+              <CommandPaletteProvider>
+                <ScrollProgress />
+                <Header />
+                <main className="relative overflow-x-clip">{children}</main>
+                <Footer />
+              </CommandPaletteProvider>
+            </DownloadModalProvider>
+          </MarketPortfolioProvider>
         </MotionProvider>
       </body>
     </html>
