@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="pt-[124px] md:pt-[160px]">
+    <div className="pt-[110px] md:pt-[156px]">
       {/* Page Intro */}
-      <section className="relative pb-12 md:pb-20">
+      <section className="relative overflow-x-clip pb-12 md:pb-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/16 blur-[130px]"
@@ -196,10 +196,10 @@ export default function AboutPage() {
             </div>
           </Reveal>
 
-          <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          <StaggerContainer className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-5 lg:gap-7">
             {TEAM_MEMBERS.map((member) => (
               <StaggerItem key={member.name}>
-                <div className="group ff-card ff-card-hover p-6">
+                <div className="group ff-card ff-card-hover flex h-full flex-col p-5 lg:p-6">
                   <div className="relative aspect-[327/390] w-full overflow-hidden rounded-[30px] bg-surface-elevated">
                     <Image
                       src={member.avatar}
@@ -209,11 +209,11 @@ export default function AboutPage() {
                       className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                     />
                   </div>
-                  <div className="mt-7 pb-2 text-center">
-                    <h3 className="text-[18px] font-bold uppercase tracking-[0.06em] text-white">
+                  <div className="mt-6 pb-2 text-center lg:mt-7">
+                    <h3 className="text-[15px] font-bold uppercase tracking-[0.04em] text-white lg:text-[18px] lg:tracking-[0.06em]">
                       {member.name}
                     </h3>
-                    <p className="mt-1 text-[13px] font-bold uppercase tracking-[0.08em] text-blue-300">
+                    <p className="mt-1 text-[12px] font-bold uppercase tracking-[0.06em] text-blue-300 lg:text-[13px] lg:tracking-[0.08em]">
                       {member.role}
                     </p>
                     <p className="mt-3 text-[14px] leading-relaxed text-ink-muted">

@@ -14,9 +14,9 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="pt-[124px] md:pt-[164px]">
+    <div className="pt-[110px] md:pt-[156px]">
       {/* Form + Direct Channels */}
-      <section className="relative pb-20">
+      <section className="relative overflow-x-clip pb-16 md:pb-20">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-20 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/20 blur-[130px]"

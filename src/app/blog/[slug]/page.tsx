@@ -200,8 +200,13 @@ export default async function BlogDetailPage({ params }: Props) {
           </div>
 
           <div className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {relatedPosts.map((item) => (
-              <PostCard key={item.slug} post={item} />
+            {relatedPosts.map((item, idx) => (
+              <div
+                key={item.slug}
+                className={idx === 2 ? 'md:col-span-2 lg:col-span-1' : undefined}
+              >
+                <PostCard post={item} horizontalOnTablet={idx === 2} />
+              </div>
             ))}
           </div>
         </div>

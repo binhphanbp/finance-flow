@@ -20,9 +20,12 @@ export function LatestNewsSection() {
         </Reveal>
 
         <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {latestPosts.map((post) => (
-            <StaggerItem key={post.slug}>
-              <PostCard post={post} />
+          {latestPosts.map((post, idx) => (
+            <StaggerItem
+              key={post.slug}
+              className={idx === 2 ? 'md:col-span-2 lg:col-span-1' : undefined}
+            >
+              <PostCard post={post} horizontalOnTablet={idx === 2} />
             </StaggerItem>
           ))}
         </StaggerContainer>

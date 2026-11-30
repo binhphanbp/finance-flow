@@ -23,7 +23,7 @@ export function Header() {
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 12);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -42,10 +42,15 @@ export function Header() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
 
@@ -62,18 +67,18 @@ export function Header() {
           mobileOpen
             ? 'bg-[#010725] border-b border-white/10'
             : scrolled
-              ? 'bg-surface/95 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md border-b border-white/6'
-              : 'bg-gradient-to-b from-surface/90 via-surface/35 to-transparent'
+              ? 'bg-[#010725]/95 shadow-[0_12px_32px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl border-b border-white/10'
+              : 'bg-[#010725]/80 backdrop-blur-md border-b border-white/[0.04]'
         )}
       >
         <div
           className={cn(
-            'ff-container flex items-center justify-between gap-4 transition-[height] duration-300',
-            scrolled ? 'h-[78px]' : 'h-[76px] md:h-[100px]'
+            'ff-container flex items-center justify-between gap-3 transition-[height] duration-300',
+            scrolled || mobileOpen ? 'h-[72px] md:h-[78px]' : 'h-[72px] md:h-[96px]'
           )}
         >
           {/* Left: Logo + Vertical Divider + Crisp Nav Links */}
-          <div className="flex min-w-0 items-center gap-6 xl:gap-10">
+          <div className="flex min-w-0 items-center gap-4 xl:gap-10">
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
@@ -86,7 +91,7 @@ export function Header() {
                 width={154}
                 height={30}
                 priority
-                className="h-[26px] w-auto md:h-[30px]"
+                className="h-[24px] w-auto sm:h-[26px] lg:h-[24px] xl:h-[30px]"
               />
             </Link>
 
@@ -96,9 +101,9 @@ export function Header() {
             >
               <span
                 aria-hidden="true"
-                className="mr-6 hidden h-12 w-px bg-surface-elevated xl:block"
+                className="mr-5 hidden h-10 w-px bg-surface-elevated xl:block"
               />
-              <ul className="flex items-center gap-1 xl:gap-2">
+              <ul className="flex items-center gap-0.5 xl:gap-2">
                 {NAV_ITEMS.map((item) => {
                   const active = isActive(item.href);
                   return (
@@ -106,7 +111,7 @@ export function Header() {
                       <Link
                         href={item.href}
                         className={cn(
-                          'group relative inline-flex items-center whitespace-nowrap px-2.5 py-2 text-[13px] font-medium uppercase tracking-[0.1em] transition-colors duration-300 xl:px-3 xl:text-[14px]',
+                          'group relative inline-flex items-center whitespace-nowrap px-2 py-2 text-[12px] font-medium uppercase tracking-[0.07em] transition-colors duration-300 xl:px-3 xl:text-[14px] xl:tracking-[0.1em]',
                           active
                             ? 'text-white'
                             : 'text-white/80 hover:text-white'
@@ -115,7 +120,7 @@ export function Header() {
                         {item.label}
                         <span
                           className={cn(
-                            'absolute bottom-1 left-2.5 right-2.5 h-[1px] origin-center bg-white transition-transform duration-300 xl:left-3 xl:right-3',
+                            'absolute bottom-1 left-2 right-2 h-[1px] origin-center bg-white transition-transform duration-300 xl:left-3 xl:right-3',
                             active
                               ? 'scale-x-100'
                               : 'scale-x-0 group-hover:scale-x-100'
@@ -130,15 +135,15 @@ export function Header() {
           </div>
 
           {/* Right: Quiet Utilities + Iconic Single Primary CTA */}
-          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 xl:gap-3">
             <button
               type="button"
               onClick={openPalette}
               aria-label="Open quick search (Ctrl+K)"
               title="Quick Search (Ctrl+K)"
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white/75 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-white/80 transition-colors hover:bg-white/10 hover:text-white sm:h-10 sm:w-10 cursor-pointer"
             >
-              <Search className="h-[18px] w-[18px]" />
+              <Search className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" />
             </button>
 
             <button
@@ -146,7 +151,7 @@ export function Header() {
               onClick={toggleCurrency}
               aria-label={`Switch display currency (currently ${currency})`}
               title="Toggle display currency (USD / VND)"
-              className="hidden h-10 items-center rounded-full px-3 text-xs font-bold uppercase tracking-[0.08em] text-white/80 transition-colors hover:bg-white/10 hover:text-white sm:inline-flex cursor-pointer"
+              className="inline-flex h-9 items-center rounded-full px-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-white/85 transition-colors hover:bg-white/10 hover:text-white sm:h-10 sm:px-3 sm:text-xs cursor-pointer"
             >
               {currency}
             </button>
@@ -154,7 +159,7 @@ export function Header() {
             <Button
               size="sm"
               onClick={() => openDownloadModal('ios')}
-              className="hidden h-[52px] px-6 text-[14px] lg:inline-flex"
+              className="hidden h-[44px] px-4 text-[12px] tracking-[0.07em] lg:inline-flex xl:h-[52px] xl:px-6 xl:text-[14px] xl:tracking-[0.1em]"
             >
               Download App
             </Button>
@@ -166,7 +171,7 @@ export function Header() {
                 mobileOpen ? 'Close navigation menu' : 'Open navigation menu'
               }
               aria-expanded={mobileOpen}
-              className="relative flex h-[45px] w-[45px] items-center justify-center rounded-full bg-brand text-white transition-colors duration-300 hover:bg-blue-500 active:scale-95 lg:hidden cursor-pointer"
+              className="relative flex h-[42px] w-[42px] items-center justify-center rounded-full bg-brand text-white transition-colors duration-300 hover:bg-blue-500 active:scale-95 sm:h-[45px] sm:w-[45px] lg:hidden cursor-pointer"
             >
               <span className="sr-only">Toggle Menu</span>
               <div className="flex h-4 w-5 flex-col items-center justify-between">
@@ -194,7 +199,7 @@ export function Header() {
         </div>
       </header>
 
-      {/* Mobile Fullscreen Drawer */}
+      {/* Mobile & Tablet Fullscreen Drawer */}
       <AnimatePresence>
         {mobileOpen ? (
           <motion.nav
@@ -203,11 +208,11 @@ export function Header() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             aria-label="Mobile navigation"
-            className="fixed inset-0 top-[76px] z-40 flex flex-col items-center justify-center overflow-y-auto bg-[#010725] px-6 py-8 lg:hidden"
+            className="fixed inset-0 z-40 flex flex-col items-center overflow-y-auto bg-[#010725] px-6 pt-[96px] pb-10 lg:hidden"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-50"
+              className="pointer-events-none fixed inset-0 flex items-center justify-center opacity-45"
             >
               <Image
                 src="/img/blur-menu-mobile.png"
@@ -223,7 +228,7 @@ export function Header() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative z-10 flex w-full max-w-[300px] flex-col items-center gap-1"
+              className="relative z-10 my-auto flex w-full max-w-[320px] flex-col items-center gap-1"
             >
               {NAV_ITEMS.map((item) => {
                 const active = isActive(item.href);

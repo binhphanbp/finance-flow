@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import {
@@ -24,6 +24,7 @@ export function PortfolioDashboard() {
   const {
     tokens,
     wsConnected,
+    currency,
     formatPrice,
     portfolio,
     transactions,
@@ -40,6 +41,7 @@ export function PortfolioDashboard() {
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+  const quickOrderRef = useRef<HTMLDivElement>(null);
 
   const selectedToken = getTokenById(selectedTokenId) ?? tokens[0];
   const selectedHolding = portfolio.valuations.find(
@@ -49,12 +51,14 @@ export function PortfolioDashboard() {
   const allocationData = useMemo(() => {
     const slices = portfolio.valuations.map((val) => {
       const token = getTokenById(val.tokenId);
+      const color = token?.accentColor ?? '#0328ee';
       return {
         name: val.symbol,
         fullName: val.name,
         valueUsd: Number(val.marketValueUsd.toFixed(2)),
         percent: val.allocationPercent,
-        color: token?.accentColor ?? '#0328ee',
+        color,
+        fill: color,
       };
     });
 
@@ -68,6 +72,7 @@ export function PortfolioDashboard() {
             ? (portfolio.cashUsd / portfolio.totalEquityUsd) * 100
             : 100,
         color: CASH_COLOR,
+        fill: CASH_COLOR,
       });
     }
 
@@ -121,24 +126,24 @@ export function PortfolioDashboard() {
   const pnlPositive = portfolio.unrealizedPnlUsd >= 0;
 
   return (
-    <div className="pt-[124px] pb-24 md:pt-[152px] md:pb-32">
+    <div className="pt-[108px] pb-20 md:pt-[144px] md:pb-32">
       <div className="ff-container">
         {/* Page Header — clean editorial FinTech layout */}
-        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
-          <div>
+        <div className="flex flex-col items-start justify-between gap-5 md:flex-row md:items-end">
+          <div className="min-w-0">
             <h1 className="ff-h1 text-white">Portfolio</h1>
-            <p className="mt-3 max-w-xl text-[16px] leading-relaxed text-ink-muted">
+            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-muted sm:text-[16px]">
               Simulate spot trades against live market prices, track real-time
               unrealized PnL, and manage your asset allocation in a $10,000
               paper-trading sandbox.
             </p>
           </div>
 
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+          <div className="flex w-full shrink-0 items-center justify-between gap-3 md:w-auto md:justify-end">
+            <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
               <span
                 className={cn(
-                  'h-2 w-2 rounded-full',
+                  'h-2 w-2 shrink-0 rounded-full',
                   wsConnected ? 'bg-emerald-400' : 'bg-blue-400'
                 )}
               />
@@ -154,80 +159,91 @@ export function PortfolioDashboard() {
                   message: 'Demo portfolio reset to starter $10,000 allocation.',
                 });
               }}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-white/15 bg-surface px-5 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand hover:bg-brand cursor-pointer"
+              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-surface px-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand hover:bg-brand sm:h-11 sm:px-5 cursor-pointer"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
               Reset $10K
             </button>
           </div>
         </div>
 
-        {/* 4 Summary KPI Cards */}
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+        {/* 4 Summary KPI Cards — crisp 2x2 on mobile/tablet, 4-col on desktop */}
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-4">
+          <div className="ff-card p-4 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
               Total Equity
             </span>
-            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
-              {formatPrice(portfolio.totalEquityUsd)}
+            <p className="tabular-nums mt-2 truncate text-xl font-bold tracking-tight text-white sm:mt-2.5 sm:text-2xl xl:text-3xl">
+              {formatPrice(portfolio.totalEquityUsd, {
+                compact: currency === 'VND',
+              })}
             </p>
-            <p className="mt-1.5 text-xs text-ink-subtle">
-              Crypto + Available Paper Cash
+            <p className="mt-1 text-[11px] text-ink-subtle sm:mt-1.5 sm:text-xs">
+              Crypto + Paper Cash
             </p>
           </div>
 
-          <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+          <div className="ff-card p-4 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
               Unrealized PnL
             </span>
-            <div className="mt-2.5 flex items-baseline gap-2.5">
+            <div className="mt-2 flex items-baseline gap-2 sm:mt-2.5">
               <p
                 className={cn(
-                  'tabular-nums text-3xl font-bold tracking-tight',
+                  'tabular-nums truncate text-xl font-bold tracking-tight sm:text-2xl xl:text-3xl',
                   pnlPositive ? 'text-emerald-400' : 'text-rose-400'
                 )}
               >
                 {pnlPositive ? '+' : ''}
-                {formatPrice(portfolio.unrealizedPnlUsd)}
+                {formatPrice(portfolio.unrealizedPnlUsd, {
+                  compact: currency === 'VND',
+                })}
               </p>
             </div>
             <p
               className={cn(
-                'tabular-nums mt-1.5 inline-flex items-center gap-1 text-xs font-bold',
+                'tabular-nums mt-1 inline-flex items-center gap-1 text-[11px] font-bold sm:mt-1.5 sm:text-xs',
                 pnlPositive ? 'text-emerald-300' : 'text-rose-300'
               )}
             >
               {pnlPositive ? (
-                <TrendingUp className="h-3.5 w-3.5" />
+                <TrendingUp className="h-3.5 w-3.5 shrink-0" />
               ) : (
-                <TrendingDown className="h-3.5 w-3.5" />
+                <TrendingDown className="h-3.5 w-3.5 shrink-0" />
               )}
-              {pnlPositive ? '+' : ''}
-              {portfolio.unrealizedPnlPercent.toFixed(2)}% vs cost basis
+              <span>
+                {pnlPositive ? '+' : ''}
+                {portfolio.unrealizedPnlPercent.toFixed(2)}%
+                <span className="hidden sm:inline"> vs cost basis</span>
+              </span>
             </p>
           </div>
 
-          <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+          <div className="ff-card p-4 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
               Available Cash
             </span>
-            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
-              {formatPrice(portfolio.cashUsd)}
+            <p className="tabular-nums mt-2 truncate text-xl font-bold tracking-tight text-white sm:mt-2.5 sm:text-2xl xl:text-3xl">
+              {formatPrice(portfolio.cashUsd, {
+                compact: currency === 'VND',
+              })}
             </p>
-            <p className="mt-1.5 text-xs text-ink-subtle">
+            <p className="mt-1 text-[11px] text-ink-subtle sm:mt-1.5 sm:text-xs">
               Paper USD buying power
             </p>
           </div>
 
-          <div className="ff-card p-6">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+          <div className="ff-card p-4 sm:p-6">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
               Invested Assets
             </span>
-            <p className="tabular-nums mt-2.5 text-3xl font-bold tracking-tight text-white">
-              {formatPrice(portfolio.holdingsValueUsd)}
+            <p className="tabular-nums mt-2 truncate text-xl font-bold tracking-tight text-white sm:mt-2.5 sm:text-2xl xl:text-3xl">
+              {formatPrice(portfolio.holdingsValueUsd, {
+                compact: currency === 'VND',
+              })}
             </p>
-            <p className="mt-1.5 text-xs text-ink-subtle">
-              Across {portfolio.valuations.length} open{' '}
+            <p className="mt-1 text-[11px] text-ink-subtle sm:mt-1.5 sm:text-xs">
+              {portfolio.valuations.length} open{' '}
               {portfolio.valuations.length === 1 ? 'position' : 'positions'}
             </p>
           </div>
@@ -249,17 +265,20 @@ export function PortfolioDashboard() {
               </div>
 
               <div className="mt-6 grid grid-cols-1 items-center gap-6 sm:grid-cols-12">
-                <div className="h-[220px] sm:col-span-5">
+                <div className="h-[210px] w-full min-w-0 sm:col-span-5">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
                         data={allocationData}
                         dataKey="valueUsd"
                         nameKey="name"
-                        innerRadius={62}
-                        outerRadius={92}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={58}
+                        outerRadius={88}
                         paddingAngle={3}
                         stroke="none"
+                        isAnimationActive={false}
                       >
                         {allocationData.map((entry) => (
                           <Cell key={entry.name} fill={entry.color} />
@@ -308,7 +327,7 @@ export function PortfolioDashboard() {
                           {slice.fullName}
                         </span>
                       </div>
-                      <div className="text-right">
+                      <div className="tabular-nums shrink-0 text-right">
                         <span className="font-bold text-white">
                           {slice.percent.toFixed(1)}%
                         </span>
@@ -372,8 +391,8 @@ export function PortfolioDashboard() {
                           </div>
                         </Link>
 
-                        <div className="flex items-center justify-between gap-5 sm:justify-end">
-                          <div className="text-left sm:text-right">
+                        <div className="flex items-center justify-between gap-4 sm:justify-end">
+                          <div className="tabular-nums text-left sm:text-right">
                             <p className="text-base font-bold text-white">
                               {formatPrice(pos.marketValueUsd)}
                             </p>
@@ -394,8 +413,14 @@ export function PortfolioDashboard() {
                             onClick={() => {
                               setSelectedTokenId(pos.tokenId);
                               setFeedback(null);
+                              if (window.innerWidth < 1024) {
+                                quickOrderRef.current?.scrollIntoView({
+                                  behavior: 'smooth',
+                                  block: 'center',
+                                });
+                              }
                             }}
-                            className="rounded-full border border-white/15 bg-canvas px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-brand hover:bg-brand cursor-pointer"
+                            className="shrink-0 rounded-full border border-white/15 bg-canvas px-4 py-2 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-brand hover:bg-brand cursor-pointer"
                           >
                             Trade
                           </button>
@@ -411,7 +436,7 @@ export function PortfolioDashboard() {
           {/* Right 5 Cols: Quick Order Ticket + Recent Activity */}
           <div className="space-y-8 lg:col-span-5">
             {/* Quick Trade Ticket */}
-            <div className="ff-card p-6 md:p-8">
+            <div ref={quickOrderRef} className="ff-card p-6 md:p-8 scroll-mt-24">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold text-white">
                   Quick Order

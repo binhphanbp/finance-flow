@@ -97,7 +97,7 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg overflow-hidden rounded-[36px] border border-white/12 bg-surface p-7 shadow-2xl md:p-9"
+              className="relative max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[28px] border border-white/12 bg-surface p-6 shadow-2xl md:rounded-[36px] md:p-9"
             >
               <button
                 type="button"

@@ -83,10 +83,10 @@ export function PortfolioSection() {
             </div>
           </StaggerItem>
 
-          {/* Column 2 - Tall Featured Royal Blue Card */}
+          {/* Column 2 - Tall Featured Royal Blue Card (horizontal 2-col on Tablet, tall vertical on Desktop) */}
           <StaggerItem className="md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:row-span-2">
-            <div className="group flex h-full flex-col justify-between overflow-hidden rounded-[40px] bg-brand px-7 pt-12 pb-0 md:px-9">
-              <div>
+            <div className="group flex h-full flex-col justify-between overflow-hidden rounded-[28px] bg-brand px-6 pt-9 pb-0 sm:px-8 md:grid md:grid-cols-12 md:items-center md:gap-6 md:rounded-[40px] md:px-9 md:pt-10 lg:flex lg:flex-col lg:items-stretch lg:justify-between lg:pt-12">
+              <div className="md:col-span-6 md:pb-10 lg:pb-0">
                 <h3 className="text-[20px] font-bold uppercase tracking-[0.05em] text-white">
                   {mobileApp.title}
                 </h3>
@@ -95,14 +95,14 @@ export function PortfolioSection() {
                 </p>
               </div>
 
-              <div className="mt-10 flex justify-center md:mt-14">
+              <div className="mt-8 flex justify-center md:col-span-6 md:mt-0 md:self-end lg:mt-14 lg:self-auto">
                 <Image
                   src={mobileApp.mockupImage!}
                   alt="FinanceFlow iOS and Android app preview"
                   width={360}
                   height={460}
-                  sizes="(max-width: 768px) 280px, 360px"
-                  className="h-auto w-[260px] transition-transform duration-500 ease-out group-hover:-translate-y-2 sm:w-[300px] lg:w-[320px]"
+                  sizes="(max-width: 768px) 260px, 340px"
+                  className="h-auto w-[240px] transition-transform duration-500 ease-out group-hover:-translate-y-2 sm:w-[280px] md:w-[270px] lg:w-[320px]"
                 />
               </div>
             </div>

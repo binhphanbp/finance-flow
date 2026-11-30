@@ -35,7 +35,7 @@ export function Footer() {
   const rightMenu = NAV_ITEMS.slice(4);
 
   return (
-    <footer className="relative bg-surface pt-14 pb-9">
+    <footer className="relative bg-surface pt-14 pb-20 sm:pb-9">
       <div className="ff-container">
         {/* Top bar: Logo + Native 36x36 Social Icons */}
         <div className="flex flex-col items-center justify-between gap-6 sm:flex-row">
@@ -162,19 +162,19 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Floating Back to Top Button */}
+      {/* Floating Back to Top Button (z-30 so it stays beneath Drawer z-40 & Modals z-50) */}
       <button
         type="button"
         onClick={scrollToTop}
         aria-label="Scroll back to top"
         className={cn(
-          'fixed right-6 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white transition-all duration-300 hover:bg-white hover:text-brand cursor-pointer md:right-8',
+          'fixed right-4 z-30 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-brand/95 text-white shadow-lg backdrop-blur-sm transition-all duration-300 hover:bg-white hover:text-brand cursor-pointer md:right-8 md:h-12 md:w-12',
           showBackTop
-            ? 'bottom-6 translate-y-0 opacity-100'
+            ? 'bottom-4 translate-y-0 opacity-100 md:bottom-6'
             : 'pointer-events-none -bottom-16 translate-y-4 opacity-0'
         )}
       >
-        <ArrowUp className="h-5 w-5" />
+        <ArrowUp className="h-4 w-4 md:h-5 md:w-5" />
       </button>
     </footer>
   );

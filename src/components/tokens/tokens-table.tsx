@@ -147,16 +147,18 @@ export function TokensTable() {
       });
   }, [tokens, query, category, sortKey, sortAsc, isWatchlisted]);
 
+  const topGainerUp = marketStats.topGainer.change24h >= 0;
+
   return (
-    <div className="mt-12">
-      {/* Live Market KPI Bar */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="ff-card p-6">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+    <div className="mt-10 md:mt-12">
+      {/* Live Market KPI Bar — unified card geometry, 2x2 on mobile/tablet, 4-col on desktop */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="ff-card p-4 sm:p-5 md:p-6">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
               Market Cap
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-ink-subtle sm:text-[11px]">
               <span
                 className={cn(
                   'h-1.5 w-1.5 rounded-full',
@@ -166,42 +168,48 @@ export function TokensTable() {
               {wsConnected ? 'Live' : source}
             </span>
           </div>
-          <p className="tabular-nums mt-2.5 text-2xl font-bold text-white">
+          <p className="tabular-nums mt-2 text-xl font-bold text-white sm:mt-2.5 sm:text-2xl">
             {formatPrice(marketStats.totalMarketCap, { compact: true })}
           </p>
-          <p className="mt-1 text-xs text-ink-subtle">
-            Total tracked cap ({tokens.length} assets)
+          <p className="mt-1 text-[11px] text-ink-subtle sm:text-xs">
+            Across {tokens.length} tracked assets
           </p>
         </div>
 
-        <div className="rounded-[26px] border border-white/10 bg-surface/85 p-5">
-          <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-            24h Global Volume
+        <div className="ff-card p-4 sm:p-5 md:p-6">
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
+            24h Volume
           </span>
-          <p className="mt-2.5 text-2xl font-bold text-white">
+          <p className="tabular-nums mt-2 text-xl font-bold text-white sm:mt-2.5 sm:text-2xl">
             {formatPrice(marketStats.totalVolume, { compact: true })}
           </p>
-          <p className="mt-1 text-xs text-ink-subtle">
-            Across tracked spot pairs
+          <p className="mt-1 text-[11px] text-ink-subtle sm:text-xs">
+            Tracked spot pairs
           </p>
         </div>
 
         <Link
           href={`/tokens/${marketStats.topGainer.id}`}
-          className="group rounded-[26px] border border-white/10 bg-surface/85 p-5 transition-colors hover:border-brand"
+          className="group ff-card ff-card-hover p-4 sm:p-5 md:p-6"
         >
-          <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-            Top 24h Gainer
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
+            Top 24h Mover
           </span>
-          <div className="mt-2.5 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-white group-hover:text-blue-300">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 sm:mt-2.5">
+            <span className="text-xl font-bold text-white group-hover:text-blue-300 sm:text-2xl">
               {marketStats.topGainer.symbol}
             </span>
-            <span className="text-sm font-bold text-emerald-400">
-              +{marketStats.topGainer.change24h.toFixed(2)}%
+            <span
+              className={cn(
+                'tabular-nums text-xs font-bold sm:text-sm',
+                topGainerUp ? 'text-emerald-400' : 'text-rose-400'
+              )}
+            >
+              {topGainerUp ? '+' : ''}
+              {marketStats.topGainer.change24h.toFixed(2)}%
             </span>
           </div>
-          <p className="mt-1 text-xs text-ink-subtle">
+          <p className="tabular-nums mt-1 truncate text-[11px] text-ink-subtle sm:text-xs">
             {formatPrice(marketStats.topGainer.price)} • View chart →
           </p>
         </Link>
@@ -212,31 +220,31 @@ export function TokensTable() {
             setCategory((prev) => (prev === 'Watchlist' ? 'All' : 'Watchlist'))
           }
           className={cn(
-            'rounded-[26px] border p-5 text-left transition-colors cursor-pointer',
+            'ff-card p-4 text-left transition-colors sm:p-5 md:p-6 cursor-pointer',
             category === 'Watchlist'
               ? 'border-brand bg-brand/25'
-              : 'border-white/10 bg-surface/85 hover:border-brand'
+              : 'hover:border-brand'
           )}
         >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-              Your Watchlist
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
+              Watchlist
             </span>
-            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+            <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
           </div>
-          <p className="mt-2.5 text-2xl font-bold text-white">
+          <p className="tabular-nums mt-2 text-xl font-bold text-white sm:mt-2.5 sm:text-2xl">
             {watchlist.length} Saved
           </p>
-          <p className="mt-1 text-xs text-ink-subtle">
+          <p className="mt-1 truncate text-[11px] text-ink-subtle sm:text-xs">
             {category === 'Watchlist'
-              ? 'Showing starred assets only'
-              : 'Click to filter watchlist'}
+              ? 'Showing starred only'
+              : 'Tap to filter starred'}
           </p>
         </button>
       </div>
 
-      {/* Search & Category Controls */}
-      <div className="mt-9 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Search & Horizontally Scrollable Category Strip on Mobile */}
+      <div className="mt-8 flex flex-col gap-4 lg:mt-9 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
           <Search className="pointer-events-none absolute top-1/2 left-5 h-5 w-5 -translate-y-1/2 text-ink-subtle" />
           <input
@@ -245,18 +253,18 @@ export function TokensTable() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search token name or symbol..."
             aria-label="Search tokens"
-            className="h-[52px] w-full rounded-full border border-white/12 bg-surface pr-5 pl-13 text-[15px] text-white placeholder:text-ink-subtle outline-none transition-colors focus:border-brand"
+            className="h-[50px] w-full rounded-full border border-white/12 bg-surface pr-5 pl-13 text-[15px] text-white placeholder:text-ink-subtle outline-none transition-colors focus:border-brand sm:h-[52px]"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar -mx-1 flex flex-nowrap items-center gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
           {CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategory(cat)}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
+                'inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
                 category === cat
                   ? 'bg-brand text-white shadow-md'
                   : 'bg-white/10 text-ink-muted hover:bg-white/15 hover:text-white'
@@ -336,139 +344,144 @@ export function TokensTable() {
               <div
                 key={token.id}
                 className={cn(
-                  'group grid grid-cols-1 gap-4 py-6 transition-colors hover:bg-surface/55 lg:grid-cols-12 lg:items-center lg:px-3',
+                  'group grid grid-cols-1 gap-3.5 py-5 transition-colors hover:bg-surface/55 lg:grid-cols-12 lg:items-center lg:gap-4 lg:px-3 lg:py-5',
                   flash === 'up' && 'bg-emerald-500/8',
                   flash === 'down' && 'bg-rose-500/8'
                 )}
               >
-                {/* Asset + Star */}
-                <div className="flex items-center gap-3.5 lg:col-span-3">
-                  <button
-                    type="button"
-                    onClick={() => toggleWatchlist(token.id)}
-                    aria-label={
-                      starred
-                        ? `Remove ${token.name} from watchlist`
-                        : `Add ${token.name} to watchlist`
-                    }
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-amber-400 cursor-pointer"
-                  >
-                    <Star
-                      className={cn(
-                        'h-4 w-4',
-                        starred && 'fill-amber-400 text-amber-400'
-                      )}
-                    />
-                  </button>
+                {/* Row 1 on Mobile/Tablet (Asset + Price/24h); unwrapped into 12-col table on lg+ */}
+                <div className="flex items-center justify-between gap-3 lg:contents">
+                  {/* Asset + Star */}
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5 lg:col-span-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleWatchlist(token.id)}
+                      aria-label={
+                        starred
+                          ? `Remove ${token.name} from watchlist`
+                          : `Add ${token.name} to watchlist`
+                      }
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-amber-400 cursor-pointer"
+                    >
+                      <Star
+                        className={cn(
+                          'h-4 w-4',
+                          starred && 'fill-amber-400 text-amber-400'
+                        )}
+                      />
+                    </button>
 
-                  <Link
-                    href={`/tokens/${token.id}`}
-                    className="flex min-w-0 items-center gap-3"
-                  >
-                    <TokenAvatar token={token} />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="truncate text-[16px] font-bold text-white transition-colors group-hover:text-blue-300">
-                          {token.name}
-                        </span>
-                        <span className="inline-flex h-5 items-center rounded-full border border-white/10 bg-surface px-2 text-[10px] font-bold uppercase tracking-wider text-blue-200">
-                          {token.symbol}
-                        </span>
+                    <Link
+                      href={`/tokens/${token.id}`}
+                      className="flex min-w-0 items-center gap-3"
+                    >
+                      <TokenAvatar token={token} />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="truncate text-[15px] font-bold text-white transition-colors group-hover:text-blue-300 sm:text-[16px]">
+                            {token.name}
+                          </span>
+                          <span className="inline-flex h-5 shrink-0 items-center rounded-full border border-white/10 bg-surface px-2 text-[10px] font-bold uppercase tracking-wider text-blue-200">
+                            {token.symbol}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 truncate text-xs text-ink-subtle">
+                          {token.category}
+                          {token.stakingApy ? ` • ${token.stakingApy}% APY` : ''}
+                        </p>
                       </div>
-                      <p className="mt-0.5 text-xs text-ink-subtle">
-                        {token.category}
-                        {token.stakingApy ? ` • ${token.stakingApy}% APY` : ''}
+                    </Link>
+                  </div>
+
+                  {/* Price & 24h grouped right on Mobile/Tablet; separate columns on lg+ */}
+                  <div className="flex shrink-0 flex-col items-end gap-1 lg:contents">
+                    {/* Price */}
+                    <div className="lg:col-span-2">
+                      <p
+                        className={cn(
+                          'tabular-nums text-[15px] font-bold transition-colors sm:text-[16px]',
+                          flash === 'up'
+                            ? 'text-emerald-300'
+                            : flash === 'down'
+                              ? 'text-rose-300'
+                              : 'text-white'
+                        )}
+                      >
+                        {formatPrice(token.price)}
                       </p>
                     </div>
-                  </Link>
+
+                    {/* 24h % */}
+                    <div className="lg:col-span-1">
+                      <span
+                        className={cn(
+                          'tabular-nums inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold sm:py-1 sm:text-xs',
+                          positive
+                            ? 'bg-emerald-500/15 text-emerald-300'
+                            : 'bg-rose-500/15 text-rose-300'
+                        )}
+                      >
+                        {positive ? (
+                          <TrendingUp className="h-3 w-3" />
+                        ) : (
+                          <TrendingDown className="h-3 w-3" />
+                        )}
+                        {positive ? '+' : ''}
+                        {token.change24h.toFixed(2)}%
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                {/* Price */}
-                <div className="flex items-center justify-between lg:col-span-2 lg:block">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
-                    Price
-                  </span>
-                  <p
-                    className={cn(
-                      'tabular-nums text-[16px] font-bold transition-colors',
-                      flash === 'up'
-                        ? 'text-emerald-300'
-                        : flash === 'down'
-                          ? 'text-rose-300'
-                          : 'text-white'
-                    )}
-                  >
-                    {formatPrice(token.price)}
-                  </p>
-                </div>
+                {/* Row 2 on Mobile/Tablet (Compact Stats + Sparkline + Actions); unwrapped on lg+ */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pl-10 sm:pl-11 lg:contents">
+                  <div className="flex items-center gap-5 lg:contents">
+                    {/* Market Cap */}
+                    <div className="lg:col-span-2">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
+                        MCap
+                      </span>
+                      <p className="tabular-nums text-[13px] font-semibold text-white lg:text-[15px]">
+                        {formatPrice(token.marketCap, { compact: true })}
+                      </p>
+                    </div>
 
-                {/* 24h % */}
-                <div className="flex items-center justify-between lg:col-span-1 lg:block">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
-                    24h Change
-                  </span>
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold',
-                      positive
-                        ? 'bg-emerald-500/15 text-emerald-300'
-                        : 'bg-rose-500/15 text-rose-300'
-                    )}
-                  >
-                    {positive ? (
-                      <TrendingUp className="h-3 w-3" />
-                    ) : (
-                      <TrendingDown className="h-3 w-3" />
-                    )}
-                    {positive ? '+' : ''}
-                    {token.change24h.toFixed(2)}%
-                  </span>
-                </div>
+                    {/* 24h Volume */}
+                    <div className="lg:col-span-1">
+                      <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
+                        24h Vol
+                      </span>
+                      <p className="tabular-nums text-[13px] font-medium text-ink-muted lg:text-xs">
+                        {formatPrice(token.volume24h, { compact: true })}
+                      </p>
+                    </div>
+                  </div>
 
-                {/* Market Cap */}
-                <div className="flex items-center justify-between lg:col-span-2 lg:block">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
-                    Market Cap
-                  </span>
-                  <p className="text-[15px] font-semibold text-white">
-                    {formatPrice(token.marketCap, { compact: true })}
-                  </p>
-                </div>
+                  {/* 7D Sparkline — visible on Tablet (sm+) & Desktop */}
+                  <div className="hidden sm:block lg:col-span-1">
+                    <Sparkline data={token.sparkline} positive={positive} />
+                  </div>
 
-                {/* 24h Volume */}
-                <div className="flex items-center justify-between lg:col-span-1 lg:block">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
-                    24h Vol
-                  </span>
-                  <p className="text-xs font-medium text-ink-muted">
-                    {formatPrice(token.volume24h, { compact: true })}
-                  </p>
-                </div>
-
-                {/* 7D Sparkline */}
-                <div className="hidden lg:col-span-1 lg:block">
-                  <Sparkline data={token.sparkline} positive={positive} />
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center justify-end gap-2 lg:col-span-2">
-                  <Link
-                    href={`/tokens/${token.id}`}
-                    className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-brand px-4 text-xs font-bold uppercase tracking-wider text-white transition-all hover:bg-white hover:text-brand lg:flex-none"
-                  >
-                    <BarChart3 className="h-3.5 w-3.5" />
-                    Chart & Trade
-                  </Link>
-                  <a
-                    href={token.website}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Visit ${token.name} official website`}
-                    title="Official website"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-surface text-ink-muted transition-colors hover:border-white/40 hover:text-white"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
+                  {/* Actions */}
+                  <div className="ml-auto flex items-center gap-2 lg:col-span-2 lg:ml-0 lg:justify-end">
+                    <Link
+                      href={`/tokens/${token.id}`}
+                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 text-[11px] font-bold uppercase tracking-wider text-white transition-all hover:bg-white hover:text-brand sm:h-10 sm:text-xs"
+                    >
+                      <BarChart3 className="h-3.5 w-3.5" />
+                      Chart & Trade
+                    </Link>
+                    <a
+                      href={token.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${token.name} official website`}
+                      title="Official website"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-ink-muted transition-colors hover:border-white/40 hover:text-white sm:h-10 sm:w-10"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
                 </div>
               </div>
             );

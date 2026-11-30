@@ -9,7 +9,7 @@ const EASE = [0.22, 1, 0.36, 1] as const;
 
 export function HeroSection() {
   return (
-    <section className="relative flex min-h-[640px] items-center overflow-hidden pt-[116px] pb-14 md:min-h-[780px] md:pt-[110px] md:pb-16">
+    <section className="relative flex min-h-[580px] items-center overflow-x-clip pt-[104px] pb-12 md:min-h-[700px] md:pt-[116px] md:pb-16 lg:min-h-[760px]">
       {/* Top-left ambient radial glow */}
       <div
         aria-hidden="true"
@@ -84,7 +84,7 @@ export function HeroSection() {
             <Float
               amplitude={14}
               duration={8}
-              className="relative w-full max-w-[300px] md:max-w-[540px] lg:-mr-20 lg:w-[122%]"
+              className="relative w-full max-w-[270px] sm:max-w-[330px] md:max-w-[360px] lg:max-w-[430px] xl:-mr-6 xl:max-w-[520px]"
             >
               <Image
                 src="/img/planet.png"
@@ -92,7 +92,7 @@ export function HeroSection() {
                 width={680}
                 height={680}
                 priority
-                sizes="(max-width: 768px) 300px, 560px"
+                sizes="(max-width: 640px) 270px, (max-width: 1024px) 360px, 520px"
                 className="h-auto w-full select-none"
               />
             </Float>

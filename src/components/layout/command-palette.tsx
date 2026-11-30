@@ -277,7 +277,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
             onClick={closePalette}
-            className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/80 px-4 pt-[10vh] backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-start justify-center bg-canvas/80 px-3 pt-[6vh] backdrop-blur-md sm:px-4 sm:pt-[10vh]"
             role="dialog"
             aria-modal="true"
             aria-label="Global command search"
@@ -302,8 +302,8 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                     setActiveIndex(0);
                   }}
                   onKeyDown={handleKeyDown}
-                  placeholder="Search tokens (BTC, ETH, SOL...), articles, pages, or commands..."
-                  className="w-full bg-transparent text-[16px] text-white placeholder:text-ink-subtle outline-none"
+                  placeholder="Search tokens, pages, or articles..."
+                  className="w-full bg-transparent text-[15px] text-white placeholder:text-ink-subtle outline-none sm:text-[16px]"
                 />
                 <button
                   type="button"
@@ -400,8 +400,8 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                 )}
               </div>
 
-              {/* Footer hints */}
-              <div className="flex items-center justify-between border-t border-white/10 bg-canvas/50 px-5 py-2.5 text-[11px] text-ink-subtle">
+              {/* Footer hints (desktop keyboard shortcuts only) */}
+              <div className="hidden items-center justify-between border-t border-white/10 bg-canvas/50 px-5 py-2.5 text-[11px] text-ink-subtle sm:flex">
                 <div className="flex items-center gap-4">
                   <span>↑↓ Navigate</span>
                   <span>↵ Select</span>

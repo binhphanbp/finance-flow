@@ -6,19 +6,28 @@ import { cn } from '@/lib/utils';
 interface PostCardProps {
   post: BlogPost;
   className?: string;
+  horizontalOnTablet?: boolean;
 }
 
-export function PostCard({ post, className }: PostCardProps) {
+export function PostCard({
+  post,
+  className,
+  horizontalOnTablet = false,
+}: PostCardProps) {
   return (
     <article
       className={cn(
         'group ff-card ff-card-hover flex h-full flex-col overflow-hidden',
+        horizontalOnTablet && 'md:grid md:grid-cols-12 lg:flex lg:flex-col',
         className
       )}
     >
       <Link
         href={`/blog/${post.slug}`}
-        className="relative block aspect-[382/215] w-full overflow-hidden bg-surface-elevated"
+        className={cn(
+          'relative block aspect-[382/215] w-full overflow-hidden bg-surface-elevated',
+          horizontalOnTablet && 'md:col-span-5 md:aspect-auto md:h-full lg:aspect-[382/215] lg:h-auto'
+        )}
       >
         <Image
           src={post.coverImage}
@@ -29,9 +38,19 @@ export function PostCard({ post, className }: PostCardProps) {
         />
       </Link>
 
-      <div className="relative flex flex-1 flex-col px-6 pt-10 pb-8 md:px-7">
+      <div
+        className={cn(
+          'relative flex flex-1 flex-col px-6 pt-10 pb-7 md:px-7 md:pb-8',
+          horizontalOnTablet && 'md:col-span-7 md:justify-between md:pt-8 lg:pt-10'
+        )}
+      >
         {/* Floating pill category tag */}
-        <span className="absolute -top-[18px] left-6 inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-medium uppercase tracking-[0.06em] text-white shadow-md md:left-7">
+        <span
+          className={cn(
+            'absolute -top-[18px] left-6 inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-medium uppercase tracking-[0.06em] text-white shadow-md md:left-7',
+            horizontalOnTablet && 'md:static md:mb-4 md:w-fit md:shadow-none lg:absolute lg:-top-[18px] lg:left-7 lg:mb-0 lg:shadow-md'
+          )}
+        >
           {post.category}
         </span>
 

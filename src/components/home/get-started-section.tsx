@@ -24,6 +24,7 @@ const CHAPTERS = [
   {
     id: 'markets',
     durationLabel: '0:00 – 0:15',
+    shortTitle: 'Markets',
     title: 'Real-Time WebSocket Markets',
     description:
       'Stream live pricing across 18+ assets with sub-second feeds, 7D trendlines, and instant USD / VND conversion.',
@@ -33,6 +34,7 @@ const CHAPTERS = [
   {
     id: 'charts',
     durationLabel: '0:15 – 0:30',
+    shortTitle: 'Charts',
     title: 'Multi-Timeframe Charts & Paper Trade',
     description:
       'Inspect 24H to 1Y price curves, circulating supply ratios, and execute zero-risk simulated orders in one click.',
@@ -42,6 +44,7 @@ const CHAPTERS = [
   {
     id: 'portfolio',
     durationLabel: '0:30 – 0:45',
+    shortTitle: 'Portfolio',
     title: 'Live Portfolio Allocation & Staking',
     description:
       'Track unrealized PnL live against your $10,000 paper balance with allocation charts and daily compound yield tools.',
@@ -151,7 +154,7 @@ export function GetStartedSection() {
                 type="button"
                 onClick={openPlayer}
                 aria-label="Play FinanceFlow interactive product walkthrough"
-                className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[40px] border border-white/10 bg-surface text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[28px] border border-white/10 bg-surface text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:rounded-[40px]"
               >
                 <Image
                   src="/img/walkthrough-cover.jpg"
@@ -167,14 +170,14 @@ export function GetStartedSection() {
                 />
 
                 {/* Center Play button */}
-                <span className="absolute top-1/2 left-1/2 flex h-[88px] w-[88px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:border-brand group-hover:bg-brand md:h-[96px] md:w-[96px]">
-                  <Play className="ml-1 h-8 w-8 fill-current" />
+                <span className="absolute top-1/2 left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:border-brand group-hover:bg-brand sm:h-[84px] sm:w-[84px] md:h-[96px] md:w-[96px]">
+                  <Play className="ml-0.5 h-6 w-6 fill-current sm:ml-1 sm:h-8 sm:w-8" />
                 </span>
 
                 {/* Subtle duration caption */}
-                <span className="absolute right-6 bottom-6 left-6 flex items-center justify-between text-xs font-bold uppercase tracking-[0.12em] text-white/90">
-                  <span>Interactive Platform Tour</span>
-                  <span className="rounded-full bg-canvas/75 px-3 py-1 backdrop-blur-sm">
+                <span className="absolute right-4 bottom-4 left-4 flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-white/90 sm:right-6 sm:bottom-6 sm:left-6 sm:text-xs sm:tracking-[0.12em]">
+                  <span className="truncate">Interactive Platform Tour</span>
+                  <span className="shrink-0 rounded-full bg-canvas/75 px-2.5 py-1 backdrop-blur-sm sm:px-3">
                     0:45 • 3 Chapters
                   </span>
                 </span>
@@ -204,10 +207,10 @@ export function GetStartedSection() {
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-4xl overflow-hidden rounded-[32px] border border-white/15 bg-surface shadow-2xl"
+              className="relative flex max-h-[90dvh] w-full max-w-4xl flex-col overflow-hidden rounded-[24px] border border-white/15 bg-surface shadow-2xl sm:rounded-[32px]"
             >
               {/* Top chrome */}
-              <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+              <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3">
                   <Image
                     src="/img/logo-financeflow.svg"
@@ -232,7 +235,7 @@ export function GetStartedSection() {
               </div>
 
               {/* 16:9 Live Animated Product Stage */}
-              <div className="relative flex min-h-[340px] flex-col justify-between bg-gradient-to-br from-[#010725] via-[#04104a] to-[#010725] p-6 sm:min-h-[390px] sm:p-10">
+              <div className="relative flex flex-1 flex-col justify-between overflow-y-auto bg-gradient-to-br from-[#010725] via-[#04104a] to-[#010725] p-5 sm:min-h-[390px] sm:p-8 md:p-10">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeChapter.id}
@@ -445,7 +448,12 @@ export function GetStartedSection() {
                                 : 'text-ink-subtle group-hover:text-white'
                             )}
                           >
-                            0{idx + 1}. {chap.title}
+                            <span className="sm:hidden">
+                              0{idx + 1}. {chap.shortTitle}
+                            </span>
+                            <span className="hidden sm:inline">
+                              0{idx + 1}. {chap.title}
+                            </span>
                           </p>
                         </button>
                       );
@@ -481,7 +489,7 @@ export function GetStartedSection() {
                       </button>
                     </div>
 
-                    <span className="text-[11px] text-ink-subtle">
+                    <span className="hidden text-[11px] text-ink-subtle sm:inline">
                       Space to pause • Esc to close
                     </span>
                   </div>

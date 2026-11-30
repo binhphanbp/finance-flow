@@ -46,22 +46,28 @@ export function PricingGrid() {
         </div>
       </div>
 
-      {/* Pricing Cards — clean flat alignment matching original FinanceFlow */}
-      <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-        {PRICING_TIERS.map((tier) => {
+      {/* Pricing Cards — balanced 2+1 full-width enterprise row on Tablet, 3 equal cols on Desktop */}
+      <StaggerContainer className="mt-10 grid grid-cols-1 gap-6 md:mt-12 md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+        {PRICING_TIERS.map((tier, idx) => {
           const price = annual ? tier.annualPrice : tier.monthlyPrice;
+          const isTabletSpan = idx === 2;
 
           return (
-            <StaggerItem key={tier.id}>
+            <StaggerItem
+              key={tier.id}
+              className={isTabletSpan ? 'md:col-span-2 lg:col-span-1' : undefined}
+            >
               <div
                 className={cn(
-                  'ff-card flex h-full flex-col justify-between px-7 py-11 transition-colors duration-300 md:px-9',
+                  'ff-card flex h-full flex-col justify-between px-6 py-9 transition-colors duration-300 sm:px-7 md:px-9 md:py-11',
+                  isTabletSpan &&
+                    'md:grid md:grid-cols-12 md:items-start md:gap-8 lg:flex lg:flex-col lg:justify-between lg:gap-0',
                   tier.popular
                     ? 'border-brand/70'
                     : 'hover:border-white/15'
                 )}
               >
-                <div>
+                <div className={cn(isTabletSpan && 'md:col-span-6 lg:w-full')}>
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-medium uppercase tracking-[0.06em] text-white">
                       {tier.badge}
@@ -97,32 +103,51 @@ export function PricingGrid() {
                     </p>
                   )}
 
-                  <p className="mt-4 text-[16px] leading-[1.65] text-ink-muted">
+                  <p className="mt-4 text-[15px] leading-[1.65] text-ink-muted sm:text-[16px]">
                     {tier.description}
                   </p>
 
-                  <div className="mt-9 border-t border-white/10 pt-8">
-                    <p className="text-[16px] font-bold uppercase tracking-[0.06em] text-white">
-                      Features
-                    </p>
-                    <ul className="mt-5 space-y-4">
-                      {tier.features.map((feat) => (
-                        <li
-                          key={feat}
-                          className="relative pl-5 text-[16px] leading-snug text-ink-muted"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="absolute top-[9px] left-0 h-1.5 w-1.5 rounded-full bg-brand"
-                          />
-                          {feat}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                  {isTabletSpan ? (
+                    <div className="mt-8 hidden md:block lg:hidden">
+                      <LinkButton href={tier.ctaHref} className="w-full">
+                        {tier.ctaLabel}
+                      </LinkButton>
+                    </div>
+                  ) : null}
                 </div>
 
-                <div className="mt-10">
+                <div
+                  className={cn(
+                    'mt-8 border-t border-white/10 pt-7 md:mt-9 md:pt-8',
+                    isTabletSpan &&
+                      'md:col-span-6 md:mt-0 md:border-t-0 md:border-l md:pl-8 md:pt-0 lg:mt-9 lg:w-full lg:border-t lg:border-l-0 lg:pl-0 lg:pt-8'
+                  )}
+                >
+                  <p className="text-[15px] font-bold uppercase tracking-[0.06em] text-white sm:text-[16px]">
+                    Features
+                  </p>
+                  <ul className="mt-5 space-y-3.5 sm:space-y-4">
+                    {tier.features.map((feat) => (
+                      <li
+                        key={feat}
+                        className="relative pl-5 text-[15px] leading-snug text-ink-muted sm:text-[16px]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-[9px] left-0 h-1.5 w-1.5 rounded-full bg-brand"
+                        />
+                        {feat}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div
+                  className={cn(
+                    'mt-9 md:mt-10',
+                    isTabletSpan && 'md:hidden lg:block lg:w-full'
+                  )}
+                >
                   <LinkButton href={tier.ctaHref} className="w-full">
                     {tier.ctaLabel}
                   </LinkButton>

@@ -7,12 +7,12 @@ import { Reveal } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'Transparent, flexible pricing tiers for FinanceFlow—from Basic portfolio tools to Pro analytics and Expert institutional advisory.',
+    'Transparent, flexible pricing tiers for FinanceFlow—from the free Starter paper-trading tier to Pro analytics and Institutional MPC custody.',
 };
 
 export default function PricingPage() {
   return (
-    <section className="relative pt-[124px] pb-24 md:pt-[156px] md:pb-32">
+    <section className="relative overflow-x-clip pt-[110px] pb-20 md:pt-[152px] md:pb-32">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 left-1/2 -z-10 h-[440px] w-[760px] -translate-x-1/2 rounded-full bg-brand/16 blur-[130px]"
@@ -27,19 +27,19 @@ export default function PricingPage() {
           </p>
         </Reveal>
 
-        {/* Native 68x68 feature highlights matching original FinanceFlow pricing bar */}
+        {/* Native feature highlights — crisp 2x2 on mobile/tablet, single row on desktop */}
         <Reveal delay={0.08}>
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:flex lg:items-center lg:justify-between">
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:mt-12 sm:gap-6 lg:flex lg:items-center lg:justify-between">
             {PRICING_HIGHLIGHTS.map((item) => (
-              <div key={item.label} className="flex items-center gap-5">
+              <div key={item.label} className="flex items-center gap-3.5 sm:gap-5">
                 <Image
                   src={item.icon}
                   alt=""
                   width={68}
                   height={68}
-                  className="h-[62px] w-[62px] shrink-0 md:h-[68px] md:w-[68px]"
+                  className="h-11 w-11 shrink-0 sm:h-14 sm:w-14 md:h-[64px] md:w-[64px]"
                 />
-                <p className="whitespace-nowrap text-[17px] font-medium text-white">
+                <p className="text-[14px] font-medium leading-snug text-white sm:text-[16px] md:text-[17px]">
                   {item.label}
                 </p>
               </div>

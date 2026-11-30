@@ -23,15 +23,15 @@ export function Reveal({
   children,
   className,
   delay = 0,
-  y = 28,
+  y = 20,
   x = 0,
-  duration = 0.65,
+  duration = 0.5,
 }: RevealProps) {
   return (
     <motion.div
       initial={{ opacity: 0, y, x }}
       whileInView={{ opacity: 1, y: 0, x: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration, delay, ease: EASE_OUT_EXPO }}
       className={className}
     >
@@ -43,7 +43,7 @@ export function Reveal({
 export function StaggerContainer({
   children,
   className,
-  staggerDelay = 0.08,
+  staggerDelay = 0.06,
 }: {
   children: ReactNode;
   className?: string;
@@ -53,7 +53,7 @@ export function StaggerContainer({
     <motion.div
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.1 }}
+      viewport={{ once: true, amount: 'some' }}
       variants={{
         hidden: {},
         visible: {

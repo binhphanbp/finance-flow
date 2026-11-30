@@ -16,9 +16,9 @@ export default function BlogPage() {
   const featured = getFeaturedPost();
 
   return (
-    <div className="pt-[124px] md:pt-[160px]">
+    <div className="pt-[110px] md:pt-[156px]">
       {/* Header + Featured Horizontal Article */}
-      <section className="relative pb-20 md:pb-24">
+      <section className="relative overflow-x-clip pb-16 md:pb-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-24 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/20 blur-[130px]"
@@ -39,7 +39,7 @@ export default function BlogPage() {
           {/* Featured Horizontal Post */}
           <Reveal delay={0.1} className="mt-12">
             <article className="group ff-card ff-card-hover grid grid-cols-1 overflow-hidden lg:grid-cols-2">
-              <div className="order-2 flex flex-col justify-between p-8 md:p-12 lg:order-1">
+              <div className="order-2 flex flex-col justify-between p-6 sm:p-8 md:p-12 lg:order-1">
                 <div>
                   <span className="inline-flex h-9 items-center rounded-full bg-brand px-4 text-[13px] font-medium uppercase tracking-[0.06em] text-white">
                     Featured

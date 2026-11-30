@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function TokensPage() {
   return (
-    <section className="relative pt-[124px] pb-24 md:pt-[156px] md:pb-32">
+    <section className="relative overflow-x-clip pt-[110px] pb-20 md:pt-[152px] md:pb-32">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-20 left-1/2 -z-10 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-brand/20 blur-[130px]"

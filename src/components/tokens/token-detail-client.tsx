@@ -300,7 +300,7 @@ export function TokenDetailClient({
                 <div
                   role="tablist"
                   aria-label="Chart timeframe"
-                  className="inline-flex self-start rounded-full border border-white/10 bg-canvas p-1 sm:self-end"
+                  className="grid w-full grid-cols-4 rounded-full border border-white/10 bg-canvas p-1 sm:inline-flex sm:w-auto sm:self-end"
                 >
                   {TIMEFRAMES.map((tf) => (
                     <button
@@ -310,7 +310,7 @@ export function TokenDetailClient({
                       aria-selected={timeframe === tf.value}
                       onClick={() => handleTimeframeChange(tf.value)}
                       className={cn(
-                        'rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider transition-all cursor-pointer',
+                        'rounded-full px-3 py-2 text-xs font-bold uppercase tracking-wider transition-all sm:px-4 cursor-pointer',
                         timeframe === tf.value
                           ? 'bg-brand text-white shadow'
                           : 'text-ink-muted hover:text-white'
@@ -323,7 +323,7 @@ export function TokenDetailClient({
               </div>
 
               {/* Recharts Interactive Area Chart */}
-              <div className="relative mt-8 h-[310px] w-full md:h-[360px]">
+              <div className="relative mt-7 h-[240px] w-full sm:mt-8 sm:h-[310px] md:h-[360px]">
                 {loadingChart ? (
                   <div className="flex h-full items-center justify-center rounded-3xl bg-canvas/50">
                     <Loader2 className="h-7 w-7 animate-spin text-brand" />
@@ -403,7 +403,7 @@ export function TokenDetailClient({
               </div>
 
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-ink-subtle">
-                <div className="flex items-center gap-5">
+                <div className="tabular-nums flex flex-wrap items-center gap-x-5 gap-y-1.5">
                   <span>
                     Period High:{' '}
                     <strong className="text-white">
@@ -426,57 +426,71 @@ export function TokenDetailClient({
               </div>
             </div>
 
-            {/* Market Fundamentals Grid */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div className="ff-card p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+            {/* Market Fundamentals Grid — zero orphan gaps on mobile (2-col), tablet (2-col), & desktop (3-col) */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+              <div className="ff-card p-4 sm:p-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle sm:text-xs">
                   Market Cap
                 </p>
-                <p className="mt-2 text-xl font-bold text-white">
+                <p className="tabular-nums mt-2 text-lg font-bold text-white sm:text-xl">
                   {formatPrice(token.marketCap, { compact: true })}
                 </p>
               </div>
 
-              <div className="ff-card p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <div className="ff-card p-4 sm:p-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle sm:text-xs">
                   24h Volume
                 </p>
-                <p className="mt-2 text-xl font-bold text-white">
+                <p className="tabular-nums mt-2 text-lg font-bold text-white sm:text-xl">
                   {formatPrice(token.volume24h, { compact: true })}
                 </p>
               </div>
 
-              <div className="ff-card p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <div className="ff-card p-4 sm:p-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle sm:text-xs">
                   All-Time High
                 </p>
-                <p className="mt-2 text-xl font-bold text-white">
+                <p className="tabular-nums mt-2 text-lg font-bold text-white sm:text-xl">
                   {formatPrice(token.allTimeHigh)}
                 </p>
-                <p className="mt-1 text-xs text-ink-subtle">
+                <p className="tabular-nums mt-1 text-[11px] text-ink-subtle sm:text-xs">
                   {athDrawdown.toFixed(1)}% from peak
                 </p>
               </div>
 
-              <div className="ff-card p-6 sm:col-span-2">
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+              <div className="ff-card p-4 sm:p-6">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle sm:text-xs">
+                  Staking Yield
+                </p>
+                <p className="tabular-nums mt-2 text-lg font-bold text-emerald-400 sm:text-xl">
+                  {token.stakingApy ? `${token.stakingApy}% APY` : 'Spot Only'}
+                </p>
+                <p className="mt-1 text-[11px] text-ink-subtle sm:text-xs">
+                  {token.stakingApy
+                    ? 'Daily compounding enabled'
+                    : 'Zero-fee cold custody'}
+                </p>
+              </div>
+
+              <div className="ff-card col-span-2 p-4 sm:p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle sm:text-xs">
                     Circulating Supply
                   </p>
                   {supplyPercent !== null ? (
-                    <span className="text-xs font-bold text-blue-300">
+                    <span className="tabular-nums text-xs font-bold text-blue-300">
                       {supplyPercent.toFixed(1)}% Mined
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-2 text-xl font-bold text-white">
+                <p className="tabular-nums mt-2 text-lg font-bold text-white sm:text-xl">
                   {new Intl.NumberFormat('en-US', {
                     notation: 'compact',
                     maximumFractionDigits: 2,
                   }).format(token.circulatingSupply)}{' '}
                   {token.symbol}
                   {token.maxSupply ? (
-                    <span className="ml-2 text-sm font-normal text-ink-subtle">
+                    <span className="ml-2 text-xs font-normal text-ink-subtle sm:text-sm">
                       / {new Intl.NumberFormat('en-US', { notation: 'compact' }).format(token.maxSupply)} max
                     </span>
                   ) : null}
@@ -489,20 +503,6 @@ export function TokenDetailClient({
                     />
                   </div>
                 ) : null}
-              </div>
-
-              <div className="ff-card p-6">
-                <p className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
-                  Staking Yield
-                </p>
-                <p className="mt-2 text-xl font-bold text-emerald-400">
-                  {token.stakingApy ? `${token.stakingApy}% APY` : 'Spot Only'}
-                </p>
-                <p className="mt-1 text-xs text-ink-subtle">
-                  {token.stakingApy
-                    ? 'Daily compounding enabled'
-                    : 'Zero-fee cold custody'}
-                </p>
               </div>
             </div>
 

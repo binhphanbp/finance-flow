@@ -15,9 +15,9 @@ export function LiveMarketTicker() {
       className="relative z-10 border-y border-white/8 bg-surface/35"
     >
       <div className="ff-container">
-        <div className="flex flex-col gap-4 py-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+        <div className="flex flex-col gap-3.5 py-4 xl:flex-row xl:items-center xl:justify-between xl:gap-6">
           {/* Subtle live status indicator */}
-          <div className="flex shrink-0 items-center justify-between lg:justify-start lg:gap-3">
+          <div className="flex shrink-0 items-center justify-between xl:justify-start xl:gap-3">
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-ink-subtle">
               <span
                 className={cn(
@@ -30,15 +30,15 @@ export function LiveMarketTicker() {
 
             <Link
               href="/tokens"
-              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white lg:hidden"
+              className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white xl:hidden"
             >
               All Markets
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
-          {/* Hairline institutional market tape */}
-          <div className="grid flex-1 grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:flex lg:items-center lg:justify-between lg:gap-6">
+          {/* Responsive institutional market tape: compact 2-line tiles on mobile/tablet, single-line on xl+ */}
+          <div className="grid flex-1 grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6 xl:flex xl:items-center xl:justify-between xl:gap-5">
             {featured.map((token) => {
               const positive = token.change24h >= 0;
               const flash = priceFlash[token.id];
@@ -47,14 +47,25 @@ export function LiveMarketTicker() {
                 <Link
                   key={token.id}
                   href={`/tokens/${token.id}`}
-                  className="group flex items-baseline justify-between gap-2.5 lg:justify-start"
+                  className="group flex flex-col gap-1 rounded-2xl border border-white/6 bg-canvas/55 px-3 py-2.5 transition-colors hover:border-white/20 xl:flex-row xl:items-baseline xl:gap-2 xl:rounded-none xl:border-0 xl:bg-transparent xl:p-0"
                 >
-                  <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle transition-colors group-hover:text-white">
-                    {token.symbol}
-                  </span>
+                  <div className="flex items-center justify-between gap-2 xl:contents">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-ink-subtle transition-colors group-hover:text-white xl:text-xs">
+                      {token.symbol}
+                    </span>
+                    <span
+                      className={cn(
+                        'tabular-nums text-[11px] font-semibold xl:order-3 xl:text-[12px]',
+                        positive ? 'text-emerald-400' : 'text-rose-400'
+                      )}
+                    >
+                      {positive ? '+' : ''}
+                      {token.change24h.toFixed(2)}%
+                    </span>
+                  </div>
                   <span
                     className={cn(
-                      'tabular-nums text-[14px] font-bold transition-colors',
+                      'tabular-nums truncate text-[14px] font-bold transition-colors xl:order-2',
                       flash === 'up'
                         ? 'text-emerald-300'
                         : flash === 'down'
@@ -64,15 +75,6 @@ export function LiveMarketTicker() {
                   >
                     {formatPrice(token.price)}
                   </span>
-                  <span
-                    className={cn(
-                      'tabular-nums text-[12px] font-medium',
-                      positive ? 'text-emerald-400' : 'text-rose-400'
-                    )}
-                  >
-                    {positive ? '+' : ''}
-                    {token.change24h.toFixed(2)}%
-                  </span>
                 </Link>
               );
             })}
@@ -80,7 +82,7 @@ export function LiveMarketTicker() {
 
           <Link
             href="/tokens"
-            className="hidden shrink-0 items-center gap-1 border-l border-white/10 pl-6 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white lg:inline-flex"
+            className="hidden shrink-0 items-center gap-1 border-l border-white/10 pl-5 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 transition-colors hover:text-white xl:inline-flex"
           >
             All Markets
             <ArrowUpRight className="h-3.5 w-3.5" />

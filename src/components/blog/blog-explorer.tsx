@@ -40,7 +40,7 @@ export function BlogExplorer({ posts }: { posts: BlogPost[] }) {
           <div
             role="tablist"
             aria-label="Filter articles by category"
-            className="flex w-full flex-wrap gap-3 md:w-auto"
+            className="grid w-full grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-3"
           >
             {BLOG_CATEGORIES.map((category) => {
               const active = activeCategory === category;
@@ -52,7 +52,7 @@ export function BlogExplorer({ posts }: { posts: BlogPost[] }) {
                   aria-selected={active}
                   onClick={() => handleCategoryChange(category)}
                   className={cn(
-                    'flex-1 rounded-full px-6 py-2.5 text-[15px] font-medium transition-all duration-300 md:flex-none cursor-pointer',
+                    'rounded-full px-5 py-2.5 text-[14px] font-medium transition-all duration-300 sm:px-6 sm:text-[15px] cursor-pointer',
                     active
                       ? 'bg-brand text-white shadow-[0_10px_28px_-6px_rgba(3,40,238,0.8)]'
                       : 'bg-white/10 text-white/85 hover:bg-brand/70 hover:text-white'

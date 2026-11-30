@@ -66,7 +66,7 @@ export function StakingCalculatorSection() {
     <section className="relative pb-24 md:pb-32">
       <div className="ff-container">
         <Reveal>
-          <div className="ff-card p-7 md:p-11 lg:p-12">
+          <div className="ff-card p-5 sm:p-7 md:p-11 lg:p-12">
             {/* Clean editorial header — zero pill badges or sparkle icons */}
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
               <h2 className="ff-h2 max-w-lg text-white">
@@ -207,23 +207,23 @@ export function StakingCalculatorSection() {
               </div>
 
               {/* Right: Clean Projections & Recharts Curve */}
-              <div className="flex flex-col justify-between rounded-[30px] border border-white/8 bg-canvas/70 p-6 md:p-8 lg:col-span-7">
-                <div className="grid grid-cols-1 gap-6 border-b border-white/10 pb-6 sm:grid-cols-3">
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+              <div className="flex flex-col justify-between rounded-[24px] border border-white/8 bg-canvas/70 p-4 sm:p-6 md:rounded-[30px] md:p-8 lg:col-span-7">
+                <div className="grid grid-cols-2 gap-4 border-b border-white/10 pb-5 sm:grid-cols-3 sm:gap-6 sm:pb-6">
+                  <div className="col-span-2 sm:col-span-1">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
                       Projected Balance
                     </p>
-                    <p className="tabular-nums mt-1.5 text-2xl font-bold text-white">
+                    <p className="tabular-nums mt-1 text-2xl font-bold text-white">
                       {formatPrice(projection.finalAmountUsd, {
                         compact: currency === 'VND',
                       })}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
                       Total Earned
                     </p>
-                    <p className="tabular-nums mt-1.5 text-2xl font-bold text-emerald-400">
+                    <p className="tabular-nums mt-1 text-xl font-bold text-emerald-400 sm:text-2xl">
                       +
                       {formatPrice(projection.totalEarnedUsd, {
                         compact: currency === 'VND',
@@ -231,10 +231,10 @@ export function StakingCalculatorSection() {
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle sm:text-xs">
                       Est. Monthly
                     </p>
-                    <p className="tabular-nums mt-1.5 text-2xl font-bold text-white">
+                    <p className="tabular-nums mt-1 text-xl font-bold text-white sm:text-2xl">
                       +
                       {formatPrice(projection.monthlyEarningsUsd, {
                         compact: currency === 'VND',
@@ -313,6 +313,7 @@ export function StakingCalculatorSection() {
                         stroke="#3b82f6"
                         strokeWidth={2.2}
                         fill="url(#stakingGradient)"
+                        isAnimationActive={false}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
