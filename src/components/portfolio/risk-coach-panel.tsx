@@ -30,15 +30,23 @@ interface CoachAuditView {
 
 export function RiskCoachPanel({ portfolio, analytics }: RiskCoachPanelProps) {
   const [loading, setLoading] = useState(false);
-  const [remoteAudit, setRemoteAudit] = useState<CoachAuditView | null>(null);
+  const [remoteAudit, setRemoteAudit] = useState<{
+    signature: string;
+    view: CoachAuditView;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const activeAudit: CoachAuditView = remoteAudit ?? {
-    engine: 'quantitative',
-    ...analytics.audit,
-    disclaimer:
-      'Quantitative risk-discipline audit based on your simulated portfolio — educational only, not financial advice.',
-  };
+  const auditSignature = `${analytics.audit.score}:${analytics.audit.grade}:${analytics.closedTradesCount}:${analytics.stopLossProtectedPercent}:${analytics.hhiIndex}`;
+
+  const activeAudit: CoachAuditView =
+    remoteAudit && remoteAudit.signature === auditSignature
+      ? remoteAudit.view
+      : {
+          engine: 'quantitative',
+          ...analytics.audit,
+          disclaimer:
+            'Quantitative risk-discipline audit based on your simulated portfolio — educational only, not financial advice.',
+        };
 
   const handleRunAudit = async () => {
     setLoading(true);
@@ -76,16 +84,19 @@ export function RiskCoachPanel({ portfolio, analytics }: RiskCoachPanelProps) {
 
       if (json.headline && json.strengths && json.risks && json.actionPlan) {
         setRemoteAudit({
-          engine: json.engine === 'gemini' ? 'gemini' : 'quantitative',
-          grade: json.grade ?? analytics.audit.grade,
-          score: json.score ?? analytics.audit.score,
-          headline: json.headline,
-          strengths: json.strengths,
-          risks: json.risks,
-          actionPlan: json.actionPlan,
-          disclaimer:
-            json.disclaimer ??
-            'Educational risk-discipline review only — not financial advice.',
+          signature: auditSignature,
+          view: {
+            engine: json.engine === 'gemini' ? 'gemini' : 'quantitative',
+            grade: json.grade ?? analytics.audit.grade,
+            score: json.score ?? analytics.audit.score,
+            headline: json.headline,
+            strengths: json.strengths,
+            risks: json.risks,
+            actionPlan: json.actionPlan,
+            disclaimer:
+              json.disclaimer ??
+              'Educational risk-discipline review only — not financial advice.',
+          },
         });
       }
     } catch {

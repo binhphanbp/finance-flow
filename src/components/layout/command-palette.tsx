@@ -202,7 +202,11 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     );
 
     const allPages = [
-      ...FOOTER_MENU_ITEMS,
+      ...FOOTER_MENU_ITEMS.map((item) =>
+        item.href === '/lab'
+          ? { label: 'DCA Strategy Lab', href: item.href }
+          : item
+      ),
       { label: 'Security & Trust', href: '/security' },
       { label: 'Privacy Policy', href: '/legal/privacy' },
       { label: 'Terms of Service', href: '/legal/terms' },

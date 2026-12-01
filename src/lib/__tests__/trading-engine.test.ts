@@ -279,4 +279,70 @@ describe('Klero Trading & Order Matching Engine', () => {
     });
     expect(unheldSell.ok).toBe(false);
   });
+
+  it('executes triggered Stop-Loss cleanly even if a sharp crash drops position value below $10', () => {
+    const smallState: TradingAccountState = {
+      cashUsd: 5000,
+      holdings: [
+        {
+          tokenId: 'solana',
+          symbol: 'SOL',
+          name: 'Solana',
+          quantity: 0.1, // worth $12 at $120 spot
+          avgBuyPriceUsd: 120,
+        },
+      ],
+      openOrders: [],
+      transactions: [],
+    };
+
+    const sl = createConditionalOrder(smallState, {
+      tokenId: 'solana',
+      symbol: 'SOL',
+      name: 'Solana',
+      side: 'sell',
+      type: 'stop_loss',
+      triggerPriceUsd: 100,
+      currentPriceUsd: 120,
+      amountUsd: 12, // locks full 0.1 SOL
+      strategyTag: 'Rebalance',
+    });
+    expect(sl.ok).toBe(true);
+
+    // Flash crash to $60 -> 0.1 SOL is only $6 (< $10 retail min), Stop-Loss MUST STILL EXECUTE!
+    const matched = matchOpenOrders(sl.nextState!, { solana: 60 }, 25800);
+    expect(matched.filledOrders).toHaveLength(1);
+    expect(matched.nextState.openOrders).toHaveLength(0);
+    expect(matched.nextState.holdings).toHaveLength(0);
+    expect(matched.nextState.transactions[0]?.grossUsd).toBeCloseTo(6, 2);
+  });
+
+  it('never allows a Market Sell to touch units locked in an open Stop-Loss order', () => {
+    const sl = createConditionalOrder(makeBaseState(), {
+      tokenId: 'bitcoin',
+      symbol: 'BTC',
+      name: 'Bitcoin',
+      side: 'sell',
+      type: 'stop_loss',
+      triggerPriceUsd: 55000,
+      currentPriceUsd: 60000,
+      amountUsd: 4800, // locks 0.08 BTC, leaving 0.02 BTC ($1200) unreserved
+    });
+    expect(sl.ok).toBe(true);
+
+    // Market sell the exact unreserved $1200 -> 0.08 BTC must remain intact for the open SL
+    const sellFree = executeFill(sl.nextState!, {
+      tokenId: 'bitcoin',
+      symbol: 'BTC',
+      name: 'Bitcoin',
+      side: 'sell',
+      orderType: 'market',
+      amountUsd: 1200,
+      executionPriceUsd: 60000,
+      fxRateAtExecution: 25800,
+    });
+    expect(sellFree.ok).toBe(true);
+    const remainingBtc = sellFree.nextState!.holdings.find((h) => h.tokenId === 'bitcoin')!;
+    expect(remainingBtc.quantity).toBeCloseTo(0.08, 6);
+  });
 });

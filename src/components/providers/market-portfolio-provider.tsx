@@ -161,6 +161,22 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
       note: 'High-throughput ecosystem sleeve',
       fxRateAtExecution: USD_TO_VND_RATE,
     },
+    {
+      id: 'tx-seed-4',
+      timestamp: '2026-05-15T11:20:00.000Z',
+      side: 'buy',
+      orderType: 'limit',
+      tokenId: 'chainlink',
+      symbol: 'LINK',
+      name: 'Chainlink',
+      quantity: holdings[3].quantity,
+      priceUsd: holdings[3].avgBuyPriceUsd,
+      grossUsd: 600,
+      feeUsd: 0.6,
+      strategyTag: 'Rebalance',
+      note: 'Oracle infrastructure allocation',
+      fxRateAtExecution: USD_TO_VND_RATE,
+    },
   ];
 
   return {
@@ -301,6 +317,7 @@ const WS_STREAM_TOKENS = [
 
 export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   const [tokens, setTokens] = useState<TokenItem[]>(TOKENS);
+  const tokensRef = useRef<TokenItem[]>(TOKENS);
   const [source, setSource] = useState<MarketSource>('snapshot');
   const [wsConnected, setWsConnected] = useState(false);
   const [priceFlash, setPriceFlash] = useState<
@@ -326,6 +343,8 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     for (const t of nextTokens) {
       priceById[t.id] = t.price;
     }
+
+    let pendingToast: LiveNotificationToast | null = null;
 
     setState((prev) => {
       let nextState = prev;
@@ -394,10 +413,16 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       }
 
       if (latestToast) {
-        setToast(latestToast);
+        pendingToast = latestToast;
       }
 
       return nextState;
+    });
+
+    queueMicrotask(() => {
+      if (pendingToast) {
+        setToast(pendingToast);
+      }
     });
   }, []);
 
@@ -504,6 +529,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
           usdToVndRate?: number;
         };
         if (active && Array.isArray(data.tokens) && data.tokens.length > 0) {
+          tokensRef.current = data.tokens;
           setTokens(data.tokens);
           if (data.source) setSource(data.source);
           if (
@@ -593,23 +619,23 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
 
       const flashes: Record<string, 'up' | 'down' | undefined> = {};
 
-      setTokens((prev) => {
-        const updated = prev.map((token) => {
-          if (!token.binanceSymbol) return token;
-          const tick = batch.get(token.binanceSymbol);
-          if (!tick || tick.price === token.price) return token;
+      const updated = tokensRef.current.map((token) => {
+        if (!token.binanceSymbol) return token;
+        const tick = batch.get(token.binanceSymbol);
+        if (!tick || tick.price === token.price) return token;
 
-          flashes[token.id] = tick.price > token.price ? 'up' : 'down';
-          return {
-            ...token,
-            price: tick.price,
-            change24h: tick.change24h ?? token.change24h,
-            marketCap: Math.round(tick.price * token.circulatingSupply),
-          };
-        });
-        processMarketUpdates(updated);
-        return updated;
+        flashes[token.id] = tick.price > token.price ? 'up' : 'down';
+        return {
+          ...token,
+          price: tick.price,
+          change24h: tick.change24h ?? token.change24h,
+          marketCap: Math.round(tick.price * token.circulatingSupply),
+        };
       });
+
+      tokensRef.current = updated;
+      setTokens(updated);
+      processMarketUpdates(updated);
 
       if (Object.keys(flashes).length > 0) {
         setPriceFlash(flashes);

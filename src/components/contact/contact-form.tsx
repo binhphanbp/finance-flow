@@ -11,16 +11,16 @@ import { cn } from '@/lib/utils';
 
 function getPlanSubject(plan: string, billing: string): string {
   const isAnnual = billing === 'annual';
-  if (plan === 'starter') return 'Question about the Starter Plan ($0/mo)';
+  if (plan === 'starter') return 'Starter Plan Inquiry ($0/mo)';
   if (plan === 'pro') {
     return isAnnual
-      ? 'Inquiry about the Pro Plan ($23/mo, billed annually)'
-      : 'Inquiry about the Pro Plan ($29/mo)';
+      ? 'Pro Plan Inquiry ($23/mo, Annual)'
+      : 'Pro Plan Inquiry ($29/mo)';
   }
   if (plan === 'institutional') {
     return isAnnual
-      ? 'Inquiry about the Institutional Plan ($79/mo, billed annually)'
-      : 'Inquiry about the Institutional Plan ($99/mo)';
+      ? 'Institutional Plan ($79/mo, Annual)'
+      : 'Institutional Plan ($99/mo)';
   }
   return '';
 }

@@ -58,7 +58,7 @@ export function PostCard({
           <h3 className="ff-h3 line-clamp-2 text-white">
             <Link
               href={`/blog/${post.slug}`}
-              className="transition-colors duration-300 hover:text-blue-400"
+              className="block transition-colors duration-300 hover:text-blue-400"
             >
               {post.title}
             </Link>

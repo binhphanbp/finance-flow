@@ -4,8 +4,8 @@ import { useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   Area,
-  AreaChart,
   CartesianGrid,
+  ComposedChart,
   Line,
   ResponsiveContainer,
   Tooltip,
@@ -343,7 +343,7 @@ export function DcaBacktestLab({
                 {currency === 'VND'
                   ? VND_PRESETS_MILLION.map((mil) => {
                       const usdVal = Number(
-                        ((mil * 1_000_000) / usdToVndRate).toFixed(2)
+                        ((mil * 1_000_000) / usdToVndRate).toFixed(6)
                       );
                       const active = Math.abs(contributionUsd - usdVal) < 2;
                       return (
@@ -448,7 +448,7 @@ export function DcaBacktestLab({
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
+                    <ComposedChart
                       data={chartData}
                       margin={{ top: 10, right: 8, left: 0, bottom: 0 }}
                     >
@@ -535,7 +535,7 @@ export function DcaBacktestLab({
                           isAnimationActive={false}
                         />
                       ) : null}
-                    </AreaChart>
+                    </ComposedChart>
                   </ResponsiveContainer>
                 )}
               </div>

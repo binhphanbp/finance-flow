@@ -215,15 +215,24 @@ export function TokenDetailClient({
       ? token.price
       : Math.max(0.0001, Number(triggerPriceInput) || token.price);
 
-  const tradeSummary = useMemo(
-    () =>
-      calculateTradeSummary({
-        side,
-        amountUsd,
-        tokenPriceUsd: effectivePriceUsd,
-      }),
-    [side, amountUsd, effectivePriceUsd]
-  );
+  const tradeSummary = useMemo(() => {
+    if (side === 'sell' && orderType !== 'market') {
+      const lockedQty = token.price > 0 ? amountUsd / token.price : 0;
+      const triggerGross = lockedQty * effectivePriceUsd;
+      const feeUsd = Number((triggerGross * 0.001).toFixed(2));
+      return {
+        grossUsd: Number(triggerGross.toFixed(2)),
+        feeUsd,
+        netUsd: Math.max(0, Number((triggerGross - feeUsd).toFixed(2))),
+        quantity: lockedQty,
+      };
+    }
+    return calculateTradeSummary({
+      side,
+      amountUsd,
+      tokenPriceUsd: effectivePriceUsd,
+    });
+  }, [side, orderType, amountUsd, token.price, effectivePriceUsd]);
 
   const maxAvailableUsd =
     side === 'buy'
@@ -410,7 +419,7 @@ export function TokenDetailClient({
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart
                       data={displayChartData}
-                      margin={{ top: 10, right: 6, left: 0, bottom: 0 }}
+                      margin={{ top: 10, right: 16, left: 4, bottom: 0 }}
                     >
                       <defs>
                         <linearGradient
@@ -442,7 +451,8 @@ export function TokenDetailClient({
                         tick={{ fill: '#8d9bc9', fontSize: 11 }}
                         axisLine={false}
                         tickLine={false}
-                        minTickGap={28}
+                        minTickGap={52}
+                        padding={{ left: 6, right: 10 }}
                       />
                       <YAxis
                         hide
@@ -1059,7 +1069,10 @@ export function TokenDetailClient({
                         </span>
                         <button
                           type="button"
-                          onClick={() => removePriceAlert(alert.id)}
+                          onClick={() => {
+                            removePriceAlert(alert.id);
+                            setAlertFeedback(null);
+                          }}
                           aria-label="Delete price alert"
                           className="text-ink-subtle transition-colors hover:text-rose-300 cursor-pointer"
                         >

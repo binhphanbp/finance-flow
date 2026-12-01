@@ -48,7 +48,7 @@ export default function BlogPage() {
                   <h2 className="mt-6 text-[24px] leading-[1.35] font-bold text-white md:text-[30px]">
                     <Link
                       href={`/blog/${featured.slug}`}
-                      className="transition-colors hover:text-blue-400"
+                      className="block transition-colors hover:text-blue-400"
                     >
                       {featured.title}
                     </Link>

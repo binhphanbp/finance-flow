@@ -105,6 +105,8 @@ export interface ExecuteFillParams {
   note?: string;
   fxRateAtExecution: number;
   ignoreReservedForOrderId?: string;
+  allowBelowMinimum?: boolean;
+  exactSellQuantity?: number;
   timestamp?: string;
 }
 
@@ -131,13 +133,16 @@ export function executeFill(
     note,
     fxRateAtExecution,
     ignoreReservedForOrderId,
+    allowBelowMinimum = false,
+    exactSellQuantity,
     timestamp = new Date().toISOString(),
   } = params;
 
   if (!Number.isFinite(executionPriceUsd) || executionPriceUsd <= 0) {
     return { ok: false, error: 'Invalid execution price.' };
   }
-  if (!Number.isFinite(amountUsd) || amountUsd < 10) {
+  const minAmount = allowBelowMinimum ? 0.01 : 10;
+  if (!Number.isFinite(amountUsd) || amountUsd < minAmount) {
     return { ok: false, error: 'Minimum simulated order is $10.' };
   }
 
@@ -230,9 +235,16 @@ export function executeFill(
     };
   }
 
-  const soldQty = Math.min(existingHolding.quantity, calc.quantity);
+  const requestedQty =
+    typeof exactSellQuantity === 'number' && exactSellQuantity > 0
+      ? exactSellQuantity
+      : calc.quantity;
+  const soldQty = Math.min(availableQty, requestedQty);
+  const actualGrossUsd = Number((soldQty * executionPriceUsd).toFixed(2));
+  const actualFeeUsd = Number((actualGrossUsd * 0.001).toFixed(2));
+  const actualNetUsd = Math.max(0, Number((actualGrossUsd - actualFeeUsd).toFixed(2)));
   const realizedPnlUsd = Number(
-    ((executionPriceUsd - existingHolding.avgBuyPriceUsd) * soldQty - calc.feeUsd).toFixed(2)
+    ((executionPriceUsd - existingHolding.avgBuyPriceUsd) * soldQty - actualFeeUsd).toFixed(2)
   );
 
   const nextHoldings = state.holdings
@@ -252,8 +264,8 @@ export function executeFill(
     name,
     quantity: soldQty,
     priceUsd: executionPriceUsd,
-    grossUsd: calc.grossUsd,
-    feeUsd: calc.feeUsd,
+    grossUsd: actualGrossUsd,
+    feeUsd: actualFeeUsd,
     realizedPnlUsd,
     strategyTag,
     note: note?.trim() ? note.trim().slice(0, 120) : undefined,
@@ -264,7 +276,7 @@ export function executeFill(
     ok: true,
     transaction: tx,
     nextState: {
-      cashUsd: state.cashUsd + calc.netUsd,
+      cashUsd: state.cashUsd + actualNetUsd,
       holdings: nextHoldings,
       openOrders: remainingOrders,
       transactions: [tx, ...state.transactions].slice(0, 80),
@@ -466,12 +478,14 @@ export function matchOpenOrders(
       name: order.name,
       side: order.side,
       orderType: order.type,
-      amountUsd: Math.max(10, fillAmountUsd),
+      amountUsd: fillAmountUsd,
       executionPriceUsd: livePrice,
       strategyTag: order.strategyTag,
       note: order.note,
       fxRateAtExecution,
       ignoreReservedForOrderId: order.id,
+      allowBelowMinimum: true,
+      exactSellQuantity: order.side === 'sell' ? order.quantity : undefined,
     });
 
     if (res.ok && res.nextState && res.transaction) {

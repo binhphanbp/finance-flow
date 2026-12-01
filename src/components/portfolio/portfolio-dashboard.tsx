@@ -16,6 +16,7 @@ import {
   Trash2,
   TrendingDown,
   TrendingUp,
+  X,
   XCircle,
 } from 'lucide-react';
 import { calculateTradeSummary, generatePortfolioCsv } from '@/lib/finance';
@@ -68,6 +69,10 @@ export function PortfolioDashboard() {
     'All'
   );
   const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+  const [headerFeedback, setHeaderFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
   } | null>(null);
@@ -174,15 +179,25 @@ export function PortfolioDashboard() {
       ? selectedToken.price
       : Math.max(0.0001, Number(triggerPriceInput) || selectedToken.price);
 
-  const tradeSummary = useMemo(
-    () =>
-      calculateTradeSummary({
-        side,
-        amountUsd,
-        tokenPriceUsd: effectivePriceUsd,
-      }),
-    [side, amountUsd, effectivePriceUsd]
-  );
+  const tradeSummary = useMemo(() => {
+    if (side === 'sell' && orderType !== 'market') {
+      const lockedQty =
+        selectedToken.price > 0 ? amountUsd / selectedToken.price : 0;
+      const triggerGross = lockedQty * effectivePriceUsd;
+      const feeUsd = Number((triggerGross * 0.001).toFixed(2));
+      return {
+        grossUsd: Number(triggerGross.toFixed(2)),
+        feeUsd,
+        netUsd: Math.max(0, Number((triggerGross - feeUsd).toFixed(2))),
+        quantity: lockedQty,
+      };
+    }
+    return calculateTradeSummary({
+      side,
+      amountUsd,
+      tokenPriceUsd: effectivePriceUsd,
+    });
+  }, [side, orderType, amountUsd, selectedToken.price, effectivePriceUsd]);
 
   const maxOrderUsd =
     side === 'buy'
@@ -237,7 +252,7 @@ export function PortfolioDashboard() {
     anchor.click();
     document.body.removeChild(anchor);
     URL.revokeObjectURL(url);
-    setFeedback({
+    setHeaderFeedback({
       type: 'success',
       message: `Exported portfolio holdings & ${transactions.length} ledger rows to CSV.`,
     });
@@ -260,7 +275,13 @@ export function PortfolioDashboard() {
 
     try {
       const res = await fetch(`/api/portfolio/card?${params.toString()}`);
-      if (!res.ok) return;
+      if (!res.ok) {
+        setHeaderFeedback({
+          type: 'error',
+          message: 'Could not generate performance card right now.',
+        });
+        return;
+      }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
@@ -270,12 +291,12 @@ export function PortfolioDashboard() {
       anchor.click();
       document.body.removeChild(anchor);
       URL.revokeObjectURL(url);
-      setFeedback({
+      setHeaderFeedback({
         type: 'success',
         message: 'Downloaded verified Klero Performance Card (PNG).',
       });
     } catch {
-      setFeedback({
+      setHeaderFeedback({
         type: 'error',
         message: 'Could not generate performance card right now.',
       });
@@ -332,7 +353,7 @@ export function PortfolioDashboard() {
                 type="button"
                 onClick={() => {
                   resetDemoPortfolio();
-                  setFeedback({
+                  setHeaderFeedback({
                     type: 'success',
                     message:
                       'Demo portfolio reset to starter $10,000 allocation.',
@@ -346,6 +367,36 @@ export function PortfolioDashboard() {
             </div>
           </div>
         </div>
+
+        {/* Global Action Status Banner (visible across all tabs) */}
+        {headerFeedback ? (
+          <div
+            role="status"
+            className={cn(
+              'mt-5 flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs sm:text-sm',
+              headerFeedback.type === 'success'
+                ? 'border-emerald-400/35 bg-emerald-500/15 text-emerald-100'
+                : 'border-rose-400/35 bg-rose-500/15 text-rose-100'
+            )}
+          >
+            <div className="flex items-center gap-2.5">
+              {headerFeedback.type === 'success' ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+              ) : (
+                <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+              )}
+              <span>{headerFeedback.message}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHeaderFeedback(null)}
+              aria-label="Dismiss status message"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        ) : null}
 
         {/* 4 Summary KPI Cards */}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-4">
