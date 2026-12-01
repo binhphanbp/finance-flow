@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
 import { Search } from 'lucide-react';
-import { NAV_ITEMS } from '@/data/site';
+import { FOOTER_MENU_ITEMS, NAV_ITEMS } from '@/data/site';
 import { Button } from '@/components/ui/button';
 import { useDownloadModal } from '@/components/layout/download-modal';
 import { useCommandPalette } from '@/components/layout/command-palette';
@@ -83,15 +83,15 @@ export function Header() {
               href="/"
               onClick={() => setMobileOpen(false)}
               className="relative z-10 flex shrink-0 items-center transition-opacity hover:opacity-90"
-              aria-label="FinanceFlow Home"
+              aria-label="Klero Home"
             >
               <Image
-                src="/img/logo-financeflow.svg"
-                alt="FinanceFlow"
-                width={154}
-                height={30}
+                src="/img/logo-klero.svg"
+                alt="Klero"
+                width={118}
+                height={32}
                 priority
-                className="h-[24px] w-auto sm:h-[26px] lg:h-[24px] xl:h-[30px]"
+                className="h-[28px] w-auto sm:h-[30px] lg:h-[28px] xl:h-[32px]"
               />
             </Link>
 
@@ -230,7 +230,7 @@ export function Header() {
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="relative z-10 my-auto flex w-full max-w-[320px] flex-col items-center gap-1"
             >
-              {NAV_ITEMS.map((item) => {
+              {FOOTER_MENU_ITEMS.map((item) => {
                 const active = isActive(item.href);
                 return (
                   <li key={item.href} className="w-full text-center">

@@ -4,6 +4,9 @@ import { POST as postNewsletter } from '@/app/api/newsletter/route';
 import { GET as getHealth } from '@/app/api/health/route';
 import { GET as getMarket } from '@/app/api/market/route';
 import { GET as getTokenChart } from '@/app/api/market/[id]/chart/route';
+import { GET as getTokenHistory } from '@/app/api/market/[id]/history/route';
+import { POST as postRiskCoach } from '@/app/api/risk-coach/route';
+import { GET as getPerformanceCard } from '@/app/api/portfolio/card/route';
 import { resetRateLimits } from '@/lib/rate-limit';
 
 describe('API Route Handlers', () => {
@@ -34,7 +37,7 @@ describe('API Route Handlers', () => {
         },
         body: JSON.stringify({
           fullname: 'Binh Phan',
-          email: 'binh@financeflow.io',
+          email: 'binh@klero.io',
           company: '',
           subject: 'Enterprise Inquiry',
           message: 'We would like to discuss institutional custody options.',
@@ -126,7 +129,7 @@ describe('API Route Handlers', () => {
     expect(res.headers.get('Cache-Control')).toBe('no-store');
     const json = (await res.json()) as { status: string; service: string };
     expect(json.status).toBe('ok');
-    expect(json.service).toBe('finance-flow');
+    expect(json.service).toBe('klero');
   });
 
   it('POST /api/contact handles malformed JSON gracefully and POST /api/newsletter enforces rate limit', async () => {
@@ -143,7 +146,7 @@ describe('API Route Handlers', () => {
       new Request('http://localhost/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.10' },
-        body: JSON.stringify({ email: 'investor@financeflow.io' }),
+        body: JSON.stringify({ email: 'investor@klero.io' }),
       });
 
     for (let i = 0; i < 5; i++) {
@@ -154,5 +157,90 @@ describe('API Route Handlers', () => {
     const limitedRes = await postNewsletter(makeSubReq());
     expect(limitedRes.status).toBe(429);
     expect(limitedRes.headers.get('Retry-After')).toBeTruthy();
+  });
+
+  it('GET /api/market/[id]/history returns 404 for unknown token and daily candles for valid token', async () => {
+    const missing = await getTokenHistory(
+      new Request('http://localhost/api/market/invalid-coin/history?days=90'),
+      { params: Promise.resolve({ id: 'invalid-coin' }) }
+    );
+    expect(missing.status).toBe(404);
+
+    const okRes = await getTokenHistory(
+      new Request('http://localhost/api/market/bitcoin/history?days=90'),
+      { params: Promise.resolve({ id: 'bitcoin' }) }
+    );
+    expect(okRes.status).toBe(200);
+    const json = (await okRes.json()) as {
+      tokenId: string;
+      candles: { timestamp: number; price: number }[];
+    };
+    expect(json.tokenId).toBe('bitcoin');
+    expect(json.candles.length).toBeGreaterThanOrEqual(80);
+  });
+
+  it('POST /api/risk-coach validates payload and returns quantitative risk audit', async () => {
+    const badRes = await postRiskCoach(
+      new Request('http://localhost/api/risk-coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.21' },
+        body: JSON.stringify({ invalid: true }),
+      })
+    );
+    expect(badRes.status).toBe(400);
+
+    const okRes = await postRiskCoach(
+      new Request('http://localhost/api/risk-coach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.22' },
+        body: JSON.stringify({
+          totalEquityUsd: 10250,
+          unrealizedPnlPercent: 4.5,
+          cashWeightPercent: 40,
+          topAssetSymbol: 'BTC',
+          topAssetWeightPercent: 28,
+          stopLossProtectedPercent: 50,
+          winRatePercent: 60,
+          closedTradesCount: 5,
+          fomoTradeCount: 0,
+          baseline: {
+            grade: 'A',
+            score: 91,
+            headline: 'Disciplined portfolio structure.',
+            strengths: ['Balanced allocation'],
+            risks: ['No critical risk flags'],
+            actionPlan: ['Maintain stop-loss coverage'],
+          },
+        }),
+      })
+    );
+    expect(okRes.status).toBe(200);
+    const json = (await okRes.json()) as { ok: boolean; grade: string; engine: string };
+    expect(json.ok).toBe(true);
+    expect(json.grade).toBe('A');
+    expect(['quantitative', 'gemini']).toContain(json.engine);
+  });
+
+  it('GET /api/portfolio/card validates query params and renders a PNG image', async () => {
+    const badRes = await getPerformanceCard(
+      new Request('http://localhost/api/portfolio/card?grade=INVALID_GRADE')
+    );
+    expect(badRes.status).toBe(400);
+
+    const okRes = await getPerformanceCard(
+      new Request(
+        'http://localhost/api/portfolio/card?equity=10420&pnl=420&pnlPct=4.2&winRate=66.7%25&topAsset=BTC&grade=A&currency=USD'
+      )
+    );
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers.get('content-type')).toContain('image/png');
+
+    const numericWinRateRes = await getPerformanceCard(
+      new Request(
+        'http://localhost/api/portfolio/card?equity=10250&pnl=250&pnlPct=2.5&winRate=67&topAsset=BTC&grade=A'
+      )
+    );
+    expect(numericWinRateRes.status).toBe(200);
+    expect(numericWinRateRes.headers.get('content-type')).toContain('image/png');
   });
 });

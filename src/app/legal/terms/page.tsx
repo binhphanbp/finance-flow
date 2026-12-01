@@ -4,38 +4,38 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Terms of Service',
   description:
-    'FinanceFlow Terms of Service, simulated paper-trading sandbox disclosures, market data accuracy notice, and acceptable use terms.',
+    'Klero Terms of Service, simulated paper-trading sandbox disclosures, market data accuracy notice, and acceptable use terms.',
 };
 
 const SECTIONS = [
   {
     heading: '1. Paper-Trading Sandbox & Simulation Notice',
     paragraphs: [
-      'The interactive portfolio workspace, Quick Order ticket, and asset trade simulator on FinanceFlow operate exclusively with simulated paper USD balances ($10,000 starter allocation). Simulated orders do not execute on live exchanges, do not transfer real cryptocurrency, and do not incur real monetary profit or loss.',
+      'The interactive portfolio workspace, Quick Order ticket, and asset trade simulator on Klero operate exclusively with simulated paper USD balances ($10,000 starter allocation). Simulated orders do not execute on live exchanges, do not transfer real cryptocurrency, and do not incur real monetary profit or loss.',
     ],
   },
   {
     heading: '2. Not Financial or Investment Advice',
     paragraphs: [
-      'All market data, staking yield projections, historical price curves, and editorial research articles published on FinanceFlow are provided strictly for informational and analytical purposes. Nothing on this platform constitutes investment, legal, tax, or financial advice. Digital assets carry substantial market volatility and risk of principal loss.',
+      'All market data, staking yield projections, historical price curves, and editorial research articles published on Klero are provided strictly for informational and analytical purposes. Nothing on this platform constitutes investment, legal, tax, or financial advice. Digital assets carry substantial market volatility and risk of principal loss.',
     ],
   },
   {
     heading: '3. Market Data Accuracy & Availability',
     paragraphs: [
-      'Live prices and charts are sourced from third-party public APIs (CoinGecko, Binance, and Open Exchange Rates) with automated failover to modelled curves when external rate limits apply. While FinanceFlow strives for sub-second precision, we make no warranty regarding uninterrupted availability or exact parity with individual exchange order books.',
+      'Live prices and charts are sourced from third-party public APIs (CoinGecko, Binance, and Open Exchange Rates) with automated failover to modelled curves when external rate limits apply. While Klero strives for sub-second precision, we make no warranty regarding uninterrupted availability or exact parity with individual exchange order books.',
     ],
   },
   {
     heading: '4. Acceptable Use & Rate Limits',
     paragraphs: [
-      'You agree not to disrupt platform infrastructure, scrape internal API endpoints beyond published rate limits, or submit fraudulent payloads through public forms. FinanceFlow reserves the right to throttle abusive traffic to preserve service quality for all users.',
+      'You agree not to disrupt platform infrastructure, scrape internal API endpoints beyond published rate limits, or submit fraudulent payloads through public forms. Klero reserves the right to throttle abusive traffic to preserve service quality for all users.',
     ],
   },
   {
     heading: '5. Updates & Inquiries',
     paragraphs: [
-      'We may revise these Terms periodically as platform features evolve. Continued use of FinanceFlow following published updates constitutes acceptance of the revised Terms. Questions may be directed to hello@financeflow.io.',
+      'We may revise these Terms periodically as platform features evolve. Continued use of Klero following published updates constitutes acceptance of the revised Terms. Questions may be directed to hello@klero.io.',
     ],
   },
 ] as const;
@@ -50,7 +50,7 @@ export default function TermsOfServicePage() {
           </p>
           <h1 className="ff-h1 mt-3 text-white">Terms of Service</h1>
           <p className="mt-5 text-[16px] leading-[1.75] text-ink-muted md:text-[18px]">
-            Terms governing access to FinanceFlow’s live crypto analytics,
+            Terms governing access to Klero’s live crypto analytics,
             staking calculators, and simulated paper-trading workspace.
           </p>
 

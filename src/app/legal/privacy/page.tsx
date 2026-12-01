@@ -4,14 +4,14 @@ import Link from 'next/link';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'FinanceFlow Privacy Policy detailing client-only localStorage portfolio storage, public market APIs, and contact form data handling.',
+    'Klero Privacy Policy detailing client-only localStorage portfolio storage, public market APIs, and contact form data handling.',
 };
 
 const SECTIONS = [
   {
     heading: '1. Overview & Privacy-First Design',
     paragraphs: [
-      'FinanceFlow is architected to minimize data collection. You can browse live cryptocurrency markets, inspect historical price charts, configure price alerts, and simulate trades inside the $10,000 paper-trading sandbox without creating an account or submitting personal information.',
+      'Klero is architected to minimize data collection. You can browse live cryptocurrency markets, inspect historical price charts, configure price alerts, and simulate trades inside the $10,000 paper-trading sandbox without creating an account or submitting personal information.',
     ],
   },
   {
@@ -30,13 +30,13 @@ const SECTIONS = [
   {
     heading: '4. Third-Party Market Data Providers',
     paragraphs: [
-      'To display live cryptocurrency prices, historical charts, and USD/VND exchange rates, FinanceFlow communicates with public market endpoints including CoinGecko, Binance (REST & public WebSocket market streams), and Open Exchange Rates. These market feeds do not receive your portfolio holdings or personal identity.',
+      'To display live cryptocurrency prices, historical charts, and USD/VND exchange rates, Klero communicates with public market endpoints including CoinGecko, Binance (REST & public WebSocket market streams), and Open Exchange Rates. These market feeds do not receive your portfolio holdings or personal identity.',
     ],
   },
   {
     heading: '5. Security & Contact',
     paragraphs: [
-      'All connections are encrypted in transit via TLS, hardened with defensive browser security headers, and validated on server boundaries. For privacy inquiries or deletion requests, reach out to hello@financeflow.io or via our Contact page.',
+      'All connections are encrypted in transit via TLS, hardened with defensive browser security headers, and validated on server boundaries. For privacy inquiries or deletion requests, reach out to hello@klero.io or via our Contact page.',
     ],
   },
 ] as const;
@@ -51,7 +51,7 @@ export default function PrivacyPolicyPage() {
           </p>
           <h1 className="ff-h1 mt-3 text-white">Privacy Policy</h1>
           <p className="mt-5 text-[16px] leading-[1.75] text-ink-muted md:text-[18px]">
-            How FinanceFlow handles browser storage, public market streams, and
+            How Klero handles browser storage, public market streams, and
             voluntary form submissions.
           </p>
 

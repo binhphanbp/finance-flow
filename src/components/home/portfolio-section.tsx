@@ -39,7 +39,7 @@ export function PortfolioSection() {
           </div>
         </Reveal>
 
-        {/* Iconic 3-column asymmetric FinanceFlow bento grid — native 68x68 SVGs */}
+        {/* Iconic 3-column asymmetric Klero bento grid — native 68x68 SVGs */}
         <StaggerContainer className="mt-12 grid grid-cols-1 gap-7 md:mt-16 md:grid-cols-2 lg:grid-cols-[0.68fr_1fr_0.68fr]">
           {/* Column 1 - Top */}
           <StaggerItem className="lg:col-start-1 lg:row-start-1">
@@ -98,7 +98,7 @@ export function PortfolioSection() {
               <div className="mt-8 flex justify-center md:col-span-6 md:mt-0 md:self-end lg:mt-14 lg:self-auto">
                 <Image
                   src={mobileApp.mockupImage!}
-                  alt="FinanceFlow iOS and Android app preview"
+                  alt="Klero iOS and Android app preview"
                   width={360}
                   height={460}
                   sizes="(max-width: 768px) 260px, 340px"

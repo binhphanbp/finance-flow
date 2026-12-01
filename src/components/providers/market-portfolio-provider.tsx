@@ -10,12 +10,11 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell, CheckCircle2, X } from 'lucide-react';
 import { TOKENS, type TokenItem } from '@/data/tokens';
 import {
   USD_TO_VND_RATE,
   calculatePortfolioMetrics,
-  calculateTradeSummary,
   evaluatePriceAlert,
   formatMoney,
   type AlertCondition,
@@ -23,10 +22,30 @@ import {
   type PortfolioHolding,
   type PortfolioSummary,
 } from '@/lib/finance';
+import {
+  cancelOpenOrder,
+  createConditionalOrder,
+  executeFill,
+  getReservedCashUsd,
+  getReservedQuantity,
+  matchOpenOrders,
+  type OpenOrder,
+  type OrderType,
+  type TradeStrategyTag,
+  type TradeTransaction,
+} from '@/lib/trading-engine';
+import {
+  computeRiskAnalytics,
+  type RiskAnalyticsReport,
+} from '@/lib/risk-analytics';
 import type { MarketSource } from '@/lib/market-service';
 
-const PORTFOLIO_STORAGE_KEY = 'ff_portfolio_v1';
-const PREFS_STORAGE_KEY = 'ff_prefs_v1';
+const PORTFOLIO_STORAGE_KEY = 'klero_portfolio_v2';
+const PREFS_STORAGE_KEY = 'klero_prefs_v2';
+const LEGACY_PORTFOLIO_KEY = 'ff_portfolio_v1';
+const LEGACY_PREFS_KEY = 'ff_prefs_v1';
+
+export type { OpenOrder, OrderType, TradeStrategyTag, TradeTransaction };
 
 export interface PriceAlert {
   id: string;
@@ -38,25 +57,19 @@ export interface PriceAlert {
   triggeredAt?: string;
 }
 
-export interface TradeTransaction {
-  id: string;
-  timestamp: string;
-  side: 'buy' | 'sell';
-  tokenId: string;
-  symbol: string;
-  name: string;
-  quantity: number;
-  priceUsd: number;
-  grossUsd: number;
-  feeUsd: number;
-}
-
 interface PersistedPortfolio {
   cashUsd: number;
   holdings: PortfolioHolding[];
+  openOrders: OpenOrder[];
   transactions: TradeTransaction[];
   watchlist: string[];
   alerts: PriceAlert[];
+}
+
+interface LiveNotificationToast {
+  kind: 'alert' | 'order';
+  title: string;
+  message: string;
 }
 
 function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
@@ -104,6 +117,7 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
       id: 'tx-seed-1',
       timestamp: '2026-05-10T09:15:00.000Z',
       side: 'buy',
+      orderType: 'market',
       tokenId: 'bitcoin',
       symbol: 'BTC',
       name: 'Bitcoin',
@@ -111,11 +125,15 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
       priceUsd: holdings[0].avgBuyPriceUsd,
       grossUsd: 2600,
       feeUsd: 2.6,
+      strategyTag: 'DCA',
+      note: 'Core Layer 1 anchor allocation',
+      fxRateAtExecution: USD_TO_VND_RATE,
     },
     {
       id: 'tx-seed-2',
       timestamp: '2026-05-12T14:30:00.000Z',
       side: 'buy',
+      orderType: 'limit',
       tokenId: 'ethereum',
       symbol: 'ETH',
       name: 'Ethereum',
@@ -123,11 +141,15 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
       priceUsd: holdings[1].avgBuyPriceUsd,
       grossUsd: 1650,
       feeUsd: 1.65,
+      strategyTag: 'Dip Buy',
+      note: 'Filled limit bid near weekly support',
+      fxRateAtExecution: USD_TO_VND_RATE,
     },
     {
       id: 'tx-seed-3',
       timestamp: '2026-05-14T08:45:00.000Z',
       side: 'buy',
+      orderType: 'market',
       tokenId: 'solana',
       symbol: 'SOL',
       name: 'Solana',
@@ -135,28 +157,76 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
       priceUsd: holdings[2].avgBuyPriceUsd,
       grossUsd: 950,
       feeUsd: 0.95,
+      strategyTag: 'Breakout',
+      note: 'High-throughput ecosystem sleeve',
+      fxRateAtExecution: USD_TO_VND_RATE,
     },
   ];
 
   return {
     cashUsd: 4200,
     holdings,
+    openOrders: [],
     transactions,
     watchlist: ['bitcoin', 'ethereum', 'solana', 'chainlink'],
     alerts: [],
   };
 }
 
-interface ExecuteTradeInput {
+function normalizePersistedTransactions(raw: unknown[]): TradeTransaction[] {
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    .map((tx) => ({
+      id: String(tx.id ?? `tx-${Math.random().toString(36).slice(2, 8)}`),
+      timestamp: String(tx.timestamp ?? '2026-05-14T08:45:00.000Z'),
+      side: tx.side === 'sell' ? 'sell' : 'buy',
+      orderType:
+        tx.orderType === 'limit' ||
+        tx.orderType === 'stop_loss' ||
+        tx.orderType === 'take_profit'
+          ? tx.orderType
+          : 'market',
+      tokenId: String(tx.tokenId ?? 'bitcoin'),
+      symbol: String(tx.symbol ?? 'BTC'),
+      name: String(tx.name ?? 'Bitcoin'),
+      quantity: Number(tx.quantity ?? 0),
+      priceUsd: Number(tx.priceUsd ?? 0),
+      grossUsd: Number(tx.grossUsd ?? 0),
+      feeUsd: Number(tx.feeUsd ?? 0),
+      realizedPnlUsd:
+        typeof tx.realizedPnlUsd === 'number' ? tx.realizedPnlUsd : undefined,
+      strategyTag:
+        tx.strategyTag === 'DCA' ||
+        tx.strategyTag === 'Breakout' ||
+        tx.strategyTag === 'Dip Buy' ||
+        tx.strategyTag === 'Rebalance' ||
+        tx.strategyTag === 'Momentum' ||
+        tx.strategyTag === 'FOMO'
+          ? tx.strategyTag
+          : 'DCA',
+      note: typeof tx.note === 'string' ? tx.note : undefined,
+      fxRateAtExecution:
+        typeof tx.fxRateAtExecution === 'number' && tx.fxRateAtExecution > 0
+          ? tx.fxRateAtExecution
+          : USD_TO_VND_RATE,
+    }));
+}
+
+export interface ExecuteTradeInput {
   tokenId: string;
   side: 'buy' | 'sell';
   amountUsd: number;
+  orderType?: OrderType;
+  triggerPriceUsd?: number;
+  strategyTag?: TradeStrategyTag;
+  note?: string;
 }
 
-interface ExecuteTradeResult {
+export interface ExecuteTradeResult {
   ok: boolean;
   error?: string;
   transaction?: TradeTransaction;
+  openOrder?: OpenOrder;
 }
 
 interface AddAlertInput {
@@ -179,6 +249,10 @@ interface MarketPortfolioContextValue {
     options?: { compact?: boolean; decimals?: number }
   ) => string;
   portfolio: PortfolioSummary;
+  riskAnalytics: RiskAnalyticsReport;
+  openOrders: OpenOrder[];
+  reservedCashUsd: number;
+  getReservedAssetQty: (tokenId: string) => number;
   transactions: TradeTransaction[];
   watchlist: string[];
   alerts: PriceAlert[];
@@ -187,6 +261,7 @@ interface MarketPortfolioContextValue {
   addPriceAlert: (input: AddAlertInput) => { ok: boolean; error?: string };
   removePriceAlert: (alertId: string) => void;
   executeTrade: (input: ExecuteTradeInput) => ExecuteTradeResult;
+  cancelOrder: (orderId: string) => void;
   resetDemoPortfolio: () => void;
   getTokenById: (tokenId: string) => TokenItem | undefined;
 }
@@ -233,7 +308,8 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   >({});
   const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
   const [usdToVndRate, setUsdToVndRate] = useState<number>(USD_TO_VND_RATE);
-  const [triggeredToast, setTriggeredToast] = useState<PriceAlert | null>(null);
+  const usdToVndRateRef = useRef(USD_TO_VND_RATE);
+  const [toast, setToast] = useState<LiveNotificationToast | null>(null);
   const [state, setState] = useState<PersistedPortfolio>(() =>
     createInitialPortfolio(TOKENS)
   );
@@ -245,40 +321,95 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     Map<string, { price: number; change24h?: number }>
   >(new Map());
 
-  const checkAlertsAgainstPrices = useCallback((nextTokens: TokenItem[]) => {
-    const priceById = new Map(nextTokens.map((t) => [t.id, t.price]));
+  const processMarketUpdates = useCallback((nextTokens: TokenItem[]) => {
+    const priceById: Record<string, number> = {};
+    for (const t of nextTokens) {
+      priceById[t.id] = t.price;
+    }
+
     setState((prev) => {
-      if (!prev.alerts.length) return prev;
-      let newlyTriggered: PriceAlert | null = null;
-      const nextAlerts = prev.alerts.map((alert) => {
-        if (alert.triggeredAt) return alert;
-        const livePrice = priceById.get(alert.tokenId);
-        if (
-          typeof livePrice === 'number' &&
-          evaluatePriceAlert(livePrice, alert.condition, alert.targetPriceUsd)
-        ) {
-          const updated: PriceAlert = {
-            ...alert,
-            triggeredAt: new Date().toISOString(),
+      let nextState = prev;
+      let latestToast: LiveNotificationToast | null = null;
+
+      // 1. Evaluate pending Limit / Stop-Loss / Take-Profit orders
+      if (prev.openOrders.length > 0) {
+        const matched = matchOpenOrders(
+          {
+            cashUsd: prev.cashUsd,
+            holdings: prev.holdings,
+            openOrders: prev.openOrders,
+            transactions: prev.transactions,
+          },
+          priceById,
+          usdToVndRateRef.current
+        );
+        if (matched.filledOrders.length > 0) {
+          nextState = {
+            ...prev,
+            ...matched.nextState,
           };
-          newlyTriggered = updated;
-          return updated;
+          const lastFill = matched.filledOrders[matched.filledOrders.length - 1];
+          const label = lastFill.order.type.replace('_', ' ');
+          latestToast = {
+            kind: 'order',
+            title: `${label} order filled`,
+            message: `${lastFill.order.side.toUpperCase()} ${lastFill.transaction.quantity.toFixed(
+              lastFill.transaction.priceUsd > 100 ? 5 : 3
+            )} ${lastFill.order.symbol} @ $${lastFill.transaction.priceUsd.toLocaleString('en-US', {
+              maximumFractionDigits: lastFill.transaction.priceUsd < 1 ? 4 : 2,
+            })}`,
+          };
         }
-        return alert;
-      });
-      if (!newlyTriggered) return prev;
-      setTriggeredToast(newlyTriggered);
-      return { ...prev, alerts: nextAlerts };
+      }
+
+      // 2. Evaluate live Price Alerts
+      if (nextState.alerts.length > 0) {
+        let triggeredAlert: PriceAlert | null = null;
+        const nextAlerts = nextState.alerts.map((alert) => {
+          if (alert.triggeredAt) return alert;
+          const livePrice = priceById[alert.tokenId];
+          if (
+            typeof livePrice === 'number' &&
+            evaluatePriceAlert(livePrice, alert.condition, alert.targetPriceUsd)
+          ) {
+            const updated: PriceAlert = {
+              ...alert,
+              triggeredAt: new Date().toISOString(),
+            };
+            triggeredAlert = updated;
+            return updated;
+          }
+          return alert;
+        });
+
+        if (triggeredAlert) {
+          nextState = { ...nextState, alerts: nextAlerts };
+          const alertRef = triggeredAlert as PriceAlert;
+          latestToast = {
+            kind: 'alert',
+            title: 'Price Alert Triggered',
+            message: `${alertRef.symbol} crossed ${alertRef.condition} $${alertRef.targetPriceUsd.toLocaleString('en-US')}`,
+          };
+        }
+      }
+
+      if (latestToast) {
+        setToast(latestToast);
+      }
+
+      return nextState;
     });
   }, []);
 
-  // Hydrate persisted user preferences & paper-trading portfolio asynchronously to avoid sync effect setState
+  // Hydrate persisted preferences & portfolio asynchronously with seamless legacy migration
   useEffect(() => {
     let active = true;
     Promise.resolve().then(() => {
       if (!active) return;
       try {
-        const savedPrefs = window.localStorage.getItem(PREFS_STORAGE_KEY);
+        const savedPrefs =
+          window.localStorage.getItem(PREFS_STORAGE_KEY) ??
+          window.localStorage.getItem(LEGACY_PREFS_KEY);
         if (savedPrefs) {
           const parsed = JSON.parse(savedPrefs) as { currency?: CurrencyCode };
           if (parsed.currency === 'USD' || parsed.currency === 'VND') {
@@ -286,9 +417,9 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
           }
         }
 
-        const savedPortfolio = window.localStorage.getItem(
-          PORTFOLIO_STORAGE_KEY
-        );
+        const savedPortfolio =
+          window.localStorage.getItem(PORTFOLIO_STORAGE_KEY) ??
+          window.localStorage.getItem(LEGACY_PORTFOLIO_KEY);
         if (savedPortfolio) {
           const parsed = JSON.parse(savedPortfolio) as Partial<PersistedPortfolio>;
           if (
@@ -301,7 +432,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             setState({
               cashUsd: parsed.cashUsd,
               holdings: parsed.holdings,
-              transactions: parsed.transactions,
+              openOrders: Array.isArray(parsed.openOrders)
+                ? parsed.openOrders
+                : [],
+              transactions: normalizePersistedTransactions(parsed.transactions),
               watchlist: parsed.watchlist,
               alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
             });
@@ -318,7 +452,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  // Persist portfolio changes
+  // Persist portfolio changes under klero_portfolio_v2
   useEffect(() => {
     if (!hydrated) return;
     try {
@@ -328,7 +462,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     }
   }, [state, hydrated]);
 
-  // Persist currency preference
+  // Persist currency preference under klero_prefs_v2
   const setCurrency = useCallback((code: CurrencyCode) => {
     setCurrencyState(code);
     try {
@@ -356,7 +490,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  // Fetch live market snapshot from our cached API route
+  // Fetch live market snapshot & USD/VND FX from cached API route
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -377,9 +511,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             data.usdToVndRate >= 20000 &&
             data.usdToVndRate <= 35000
           ) {
+            usdToVndRateRef.current = data.usdToVndRate;
             setUsdToVndRate(data.usdToVndRate);
           }
-          checkAlertsAgainstPrices(data.tokens);
+          processMarketUpdates(data.tokens);
           if (!hasSavedPortfolioRef.current && !liveSeededRef.current) {
             liveSeededRef.current = true;
             setState(createInitialPortfolio(data.tokens));
@@ -396,9 +531,9 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       controller.abort();
       window.clearInterval(poll);
     };
-  }, [checkAlertsAgainstPrices]);
+  }, [processMarketUpdates]);
 
-  // Live Binance WebSocket ticker stream (throttled flush every 1.6s to avoid render thrashing)
+  // Live Binance WebSocket ticker stream (throttled flush every 1.6s)
   useEffect(() => {
     if (typeof window === 'undefined' || typeof WebSocket === 'undefined') return;
 
@@ -436,7 +571,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             change24h,
           });
         } catch {
-          // Ignore invalid socket frames
+          // Ignore invalid frames
         }
       };
 
@@ -448,7 +583,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
         if (!closedByCleanup) setWsConnected(false);
       };
     } catch {
-      // WebSocket unavailable; keep REST polling & snapshot silently
+      // Keep REST polling & snapshot silently
     }
 
     const flushInterval = window.setInterval(() => {
@@ -472,7 +607,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             marketCap: Math.round(tick.price * token.circulatingSupply),
           };
         });
-        checkAlertsAgainstPrices(updated);
+        processMarketUpdates(updated);
         return updated;
       });
 
@@ -489,7 +624,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
         socket.close();
       }
     };
-  }, [checkAlertsAgainstPrices]);
+  }, [processMarketUpdates]);
 
   const livePrices = useMemo(() => {
     const map: Record<string, number> = {};
@@ -502,6 +637,27 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   const portfolio = useMemo(
     () => calculatePortfolioMetrics(state.holdings, state.cashUsd, livePrices),
     [state.holdings, state.cashUsd, livePrices]
+  );
+
+  const riskAnalytics = useMemo(
+    () =>
+      computeRiskAnalytics(
+        portfolio,
+        state.transactions,
+        state.openOrders,
+        usdToVndRate
+      ),
+    [portfolio, state.transactions, state.openOrders, usdToVndRate]
+  );
+
+  const reservedCashUsd = useMemo(
+    () => getReservedCashUsd(state.openOrders),
+    [state.openOrders]
+  );
+
+  const getReservedAssetQty = useCallback(
+    (tokenId: string) => getReservedQuantity(state.openOrders, tokenId),
+    [state.openOrders]
   );
 
   const watchlistSet = useMemo(() => new Set(state.watchlist), [state.watchlist]);
@@ -529,110 +685,85 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   );
 
   const executeTrade = useCallback(
-    ({ tokenId, side, amountUsd }: ExecuteTradeInput): ExecuteTradeResult => {
+    ({
+      tokenId,
+      side,
+      amountUsd,
+      orderType = 'market',
+      triggerPriceUsd,
+      strategyTag = 'DCA',
+      note,
+    }: ExecuteTradeInput): ExecuteTradeResult => {
       const token = tokens.find((t) => t.id === tokenId);
       if (!token) {
         return { ok: false, error: 'Asset not found.' };
       }
-      if (!Number.isFinite(amountUsd) || amountUsd < 10) {
-        return { ok: false, error: 'Minimum simulated order is $10.' };
-      }
 
-      const calc = calculateTradeSummary({
-        side,
-        amountUsd,
-        tokenPriceUsd: token.price,
-      });
+      const accountSlice = {
+        cashUsd: state.cashUsd,
+        holdings: state.holdings,
+        openOrders: state.openOrders,
+        transactions: state.transactions,
+      };
 
-      if (side === 'buy' && amountUsd > state.cashUsd + 0.01) {
-        return {
-          ok: false,
-          error: 'Insufficient paper USD cash balance for this order.',
-        };
-      }
-
-      const existingHolding = state.holdings.find((h) => h.tokenId === tokenId);
-      if (side === 'sell') {
-        const availableUsd = (existingHolding?.quantity ?? 0) * token.price;
-        if (!existingHolding || amountUsd > availableUsd + 0.05) {
-          return {
-            ok: false,
-            error: `Insufficient ${token.symbol} balance to sell.`,
-          };
+      if (orderType === 'market') {
+        const res = executeFill(accountSlice, {
+          tokenId: token.id,
+          symbol: token.symbol,
+          name: token.name,
+          side,
+          orderType: 'market',
+          amountUsd,
+          executionPriceUsd: token.price,
+          strategyTag,
+          note,
+          fxRateAtExecution: usdToVndRateRef.current,
+        });
+        if (!res.ok || !res.nextState || !res.transaction) {
+          return { ok: false, error: res.error ?? 'Order failed.' };
         }
+        setState((prev) => ({ ...prev, ...res.nextState }));
+        return { ok: true, transaction: res.transaction };
       }
 
-      const tx: TradeTransaction = {
-        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        timestamp: new Date().toISOString(),
-        side,
+      // Conditional order (limit / stop_loss / take_profit)
+      const created = createConditionalOrder(accountSlice, {
         tokenId: token.id,
         symbol: token.symbol,
         name: token.name,
-        quantity: calc.quantity,
-        priceUsd: token.price,
-        grossUsd: calc.grossUsd,
-        feeUsd: calc.feeUsd,
-      };
-
-      setState((prev) => {
-        if (side === 'buy') {
-          const prevHolding = prev.holdings.find((h) => h.tokenId === tokenId);
-          const nextHoldings = prevHolding
-            ? prev.holdings.map((h) => {
-                if (h.tokenId !== tokenId) return h;
-                const newQty = h.quantity + calc.quantity;
-                const newAvg =
-                  (h.quantity * h.avgBuyPriceUsd + calc.quantity * token.price) /
-                  newQty;
-                return {
-                  ...h,
-                  quantity: newQty,
-                  avgBuyPriceUsd: newAvg,
-                };
-              })
-            : [
-                ...prev.holdings,
-                {
-                  tokenId: token.id,
-                  symbol: token.symbol,
-                  name: token.name,
-                  quantity: calc.quantity,
-                  avgBuyPriceUsd: token.price,
-                },
-              ];
-
-          return {
-            ...prev,
-            cashUsd: Math.max(0, prev.cashUsd - amountUsd),
-            holdings: nextHoldings,
-            transactions: [tx, ...prev.transactions].slice(0, 40),
-          };
-        }
-
-        // Sell
-        const nextHoldings = prev.holdings
-          .map((h) => {
-            if (h.tokenId !== tokenId) return h;
-            return {
-              ...h,
-              quantity: Math.max(0, h.quantity - calc.quantity),
-            };
-          })
-          .filter((h) => h.quantity > 1e-7);
-
-        return {
-          ...prev,
-          cashUsd: prev.cashUsd + calc.netUsd,
-          holdings: nextHoldings,
-          transactions: [tx, ...prev.transactions].slice(0, 40),
-        };
+        side,
+        type: orderType,
+        triggerPriceUsd: triggerPriceUsd ?? 0,
+        currentPriceUsd: token.price,
+        amountUsd,
+        strategyTag,
+        note,
       });
 
-      return { ok: true, transaction: tx };
+      if (!created.ok || !created.nextState || !created.order) {
+        return { ok: false, error: created.error ?? 'Could not place conditional order.' };
+      }
+
+      setState((prev) => ({ ...prev, ...created.nextState }));
+      return { ok: true, openOrder: created.order };
     },
-    [tokens, state.cashUsd, state.holdings]
+    [tokens, state.cashUsd, state.holdings, state.openOrders, state.transactions]
   );
+
+  const cancelOrder = useCallback((orderId: string) => {
+    setState((prev) => {
+      const next = cancelOpenOrder(
+        {
+          cashUsd: prev.cashUsd,
+          holdings: prev.holdings,
+          openOrders: prev.openOrders,
+          transactions: prev.transactions,
+        },
+        orderId
+      );
+      return { ...prev, ...next };
+    });
+  }, []);
 
   const resetDemoPortfolio = useCallback(() => {
     setState(createInitialPortfolio(tokens));
@@ -663,12 +794,20 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       }));
 
       if (alreadyMet) {
-        setTriggeredToast(alert);
+        setToast({
+          kind: 'alert',
+          title: 'Price Alert Triggered',
+          message: `${alert.symbol} crossed ${alert.condition} ${formatMoney(
+            alert.targetPriceUsd,
+            currency,
+            { usdToVndRate: usdToVndRateRef.current }
+          )}`,
+        });
       }
 
       return { ok: true };
     },
-    [tokens]
+    [tokens, currency]
   );
 
   const removePriceAlert = useCallback((alertId: string) => {
@@ -696,6 +835,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       toggleCurrency,
       formatPrice,
       portfolio,
+      riskAnalytics,
+      openOrders: state.openOrders,
+      reservedCashUsd,
+      getReservedAssetQty,
       transactions: state.transactions,
       watchlist: state.watchlist,
       alerts: state.alerts,
@@ -704,6 +847,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       addPriceAlert,
       removePriceAlert,
       executeTrade,
+      cancelOrder,
       resetDemoPortfolio,
       getTokenById,
     }),
@@ -718,6 +862,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       toggleCurrency,
       formatPrice,
       portfolio,
+      riskAnalytics,
+      state.openOrders,
+      reservedCashUsd,
+      getReservedAssetQty,
       state.transactions,
       state.watchlist,
       state.alerts,
@@ -726,6 +874,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       addPriceAlert,
       removePriceAlert,
       executeTrade,
+      cancelOrder,
       resetDemoPortfolio,
       getTokenById,
     ]
@@ -735,29 +884,38 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     <MarketPortfolioContext.Provider value={value}>
       {children}
 
-      {/* Live WebSocket Price Alert Toast */}
-      {triggeredToast ? (
+      {/* Live WebSocket Order Fill & Price Alert Toast */}
+      {toast ? (
         <div
           role="status"
           aria-live="polite"
           className="fixed bottom-4 left-4 z-40 flex max-w-sm items-start gap-3 rounded-2xl border border-brand/60 bg-[#030b33]/95 p-4 text-xs shadow-2xl backdrop-blur-md md:bottom-6 md:left-6"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/25 text-blue-300">
-            <Bell className="h-4 w-4" />
+          <span
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
+              toast.kind === 'order'
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : 'bg-brand/25 text-blue-300'
+            }`}
+          >
+            {toast.kind === 'order' ? (
+              <CheckCircle2 className="h-4 w-4" />
+            ) : (
+              <Bell className="h-4 w-4" />
+            )}
           </span>
           <div className="min-w-0 flex-1">
             <p className="font-bold uppercase tracking-wider text-blue-300">
-              Price Alert Triggered
+              {toast.title}
             </p>
             <p className="tabular-nums mt-1 text-sm font-semibold text-white">
-              {triggeredToast.symbol} crossed {triggeredToast.condition}{' '}
-              {formatPrice(triggeredToast.targetPriceUsd)}
+              {toast.message}
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setTriggeredToast(null)}
-            aria-label="Dismiss price alert"
+            onClick={() => setToast(null)}
+            aria-label="Dismiss notification"
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <X className="h-4 w-4" />

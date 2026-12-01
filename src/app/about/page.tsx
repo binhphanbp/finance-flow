@@ -8,7 +8,7 @@ import { Reveal, StaggerContainer, StaggerItem } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'About Us',
   description:
-    'Discover FinanceFlow’s mission, security architecture, milestones from 2021 to 2026, and leadership team shaping accessible digital finance.',
+    'Discover Klero’s mission, security architecture, milestones from 2021 to 2026, and leadership team shaping accessible digital finance.',
 };
 
 export default function AboutPage() {
@@ -22,7 +22,7 @@ export default function AboutPage() {
         />
         <div className="ff-container">
           <Reveal className="mx-auto max-w-[660px] text-center">
-            <h1 className="ff-h1 text-white">About FinanceFlow</h1>
+            <h1 className="ff-h1 text-white">About Klero</h1>
             <p className="mt-5 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
               Built by payments infrastructure and security engineers to bridge
               institutional MPC custody with fast, intuitive portfolio tools for
@@ -48,12 +48,12 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* What Drives FinanceFlow */}
+      {/* What Drives Klero */}
       <section className="py-12 md:py-20">
         <div className="ff-container">
           <Reveal>
             <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-              <h2 className="ff-h2 text-white">What drives FinanceFlow?</h2>
+              <h2 className="ff-h2 text-white">What drives Klero?</h2>
               <p className="max-w-[496px] text-[16px] leading-relaxed text-ink-muted md:text-[18px]">
                 Four operating principles that guide our custody engineering,
                 fee structure, and client transparency.
@@ -95,7 +95,7 @@ export default function AboutPage() {
               <div>
                 <h2 className="ff-h2 text-white">Our mission</h2>
                 <p className="mt-4 text-[16px] leading-[1.75] text-ink-muted md:text-[18px]">
-                  FinanceFlow is on a quest to redefine the digital financial
+                  Klero is on a quest to redefine the digital financial
                   ecosystem with state-of-the-art, accessible tools. Our mission
                   is to democratize global markets—making trading, custody, and
                   wealth tracking fast, intuitive, and secure for everyone.
@@ -110,7 +110,7 @@ export default function AboutPage() {
               <div>
                 <h2 className="ff-h2 text-white">Our story</h2>
                 <p className="mt-4 text-[16px] leading-[1.75] text-ink-muted md:text-[18px]">
-                  The genesis of FinanceFlow began with a small team of engineers
+                  The genesis of Klero began with a small team of engineers
                   and economists who recognized that digital assets needed
                   institutional-grade security paired with consumer-grade design.
                   Over the years, we have expanded globally, scaled across 350+
@@ -147,7 +147,7 @@ export default function AboutPage() {
                   <h2 className="ff-h2 text-white">Timeline</h2>
                   <p className="mt-4 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
                     Whether you’re a seasoned investor or exploring crypto for
-                    the first time, follow the milestones that shaped FinanceFlow
+                    the first time, follow the milestones that shaped Klero
                     into a global platform.
                   </p>
                 </Reveal>
@@ -191,7 +191,7 @@ export default function AboutPage() {
               <h2 className="ff-h2 text-white">Our Team</h2>
               <p className="max-w-[496px] text-[16px] leading-relaxed text-ink-muted md:text-[18px]">
                 Meet the dedicated leaders driving engineering excellence and
-                product innovation behind FinanceFlow.
+                product innovation behind Klero.
               </p>
             </div>
           </Reveal>

@@ -42,7 +42,7 @@ export function HeroSection() {
 
       <div className="ff-container relative">
         <div className="grid grid-cols-1 items-center gap-10 md:grid-cols-12">
-          {/* Left editorial copy column — pure FinanceFlow hierarchy, zero pill clutter */}
+          {/* Left editorial copy column — pure Klero hierarchy, zero pill clutter */}
           <div className="relative z-10 md:col-span-7">
             <motion.div
               initial={{ opacity: 0, y: 22 }}
@@ -54,7 +54,7 @@ export function HeroSection() {
               </h1>
 
               <p className="mt-5 max-w-[550px] text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
-                Manage your digital assets effortlessly with FinanceFlow. Track
+                Manage your digital assets effortlessly with Klero. Track
                 live markets, simulate spot trades, and forecast staking rewards
                 in one unified workspace.
               </p>

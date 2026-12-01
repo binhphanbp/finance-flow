@@ -14,7 +14,7 @@ export function ExploreSection() {
         <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-12">
           <Reveal className="text-center md:col-span-7 md:text-left lg:col-span-6">
             <h2 className="ff-h2 text-white">
-              Explore endless possibilities with FinanceFlow
+              Explore endless possibilities with Klero
             </h2>
             <p className="mt-4 text-[16px] leading-[1.7] text-white/90 md:text-[18px]">
               Download our app today and take the first step towards smarter
@@ -35,7 +35,7 @@ export function ExploreSection() {
           <div className="relative flex justify-center md:static md:col-span-5 lg:col-span-6">
             <Image
               src="/img/double-iphone-cut.png"
-              alt="FinanceFlow dual mobile app showcase"
+              alt="Klero dual mobile app showcase"
               width={560}
               height={540}
               sizes="(max-width: 768px) 300px, 520px"

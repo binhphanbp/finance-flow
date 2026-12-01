@@ -21,7 +21,7 @@ export async function dispatchNotification(
   const resendKey = process.env.RESEND_API_KEY?.trim();
   const recipientEmail = process.env.CONTACT_TO_EMAIL?.trim();
   const fromEmail =
-    process.env.CONTACT_FROM_EMAIL?.trim() || 'FinanceFlow <noreply@financeflow.io>';
+    process.env.CONTACT_FROM_EMAIL?.trim() || 'Klero <noreply@klero.io>';
 
   if (resendKey && recipientEmail) {
     try {
@@ -40,7 +40,7 @@ export async function dispatchNotification(
         body: JSON.stringify({
           from: fromEmail,
           to: [recipientEmail],
-          subject: `[FinanceFlow ${payload.channel.toUpperCase()}] ${payload.subject}`,
+          subject: `[Klero ${payload.channel.toUpperCase()}] ${payload.subject}`,
           text: textBody,
         }),
       });
@@ -61,7 +61,7 @@ export async function dispatchNotification(
         signal: AbortSignal.timeout(4000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          service: 'finance-flow',
+          service: 'klero',
           timestamp: new Date().toISOString(),
           ...payload,
         }),

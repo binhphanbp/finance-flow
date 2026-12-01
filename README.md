@@ -1,38 +1,26 @@
-# FinanceFlow — Live Crypto Markets & Paper-Trading Platform
+# Klero — Crypto Paper-Trading, DCA Backtest Lab & Behavioral Risk Platform
 
-[![CI](https://github.com/binhphanbp/finance-flow/actions/workflows/ci.yml/badge.svg)](https://github.com/binhphanbp/finance-flow/actions/workflows/ci.yml)
+[![CI](https://github.com/binhphanbp/klero/actions/workflows/ci.yml/badge.svg)](https://github.com/binhphanbp/klero/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16.4-black?logo=next.js)
 ![React](https://img.shields.io/badge/React-19-149eca?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06b6d4?logo=tailwindcss)
 
-**Live Production**: [https://finance-flow-xi-dusky.vercel.app](https://finance-flow-xi-dusky.vercel.app)
+**Live Production**: [https://klero-trade.vercel.app](https://klero-trade.vercel.app)
 
-> **Engineering Case Study**: Re-architecting a 3-year-old static HTML/SCSS/Grunt landing site into a production-ready **Next.js 16 App Router FinTech platform** featuring a 3-tier resilient market data pipeline (CoinGecko ISR → Binance Klines/WebSocket → deterministic fallback), real-time USD/VND FX conversion, interactive price charts, a `$10,000` paper-trading portfolio sandbox with RFC-4180 CSV ledger exports, live WebSocket price alerts, staking yield projections, global `⌘K` search, PWA manifest, JSON-LD SEO, and compliance/security pages.
-
----
-
-## 30-Second Recruiter & Product Walkthrough
-
-Explore every production workflow immediately (zero signup required):
-
-1. **Press `Ctrl + K` (or `⌘K`)** anywhere to jump to live tokens, pages, security docs, articles, or toggle **live `USD ⇄ VND` pricing**.
-2. **Visit `/tokens` → click any coin (e.g., Bitcoin, Solana, or Chainlink)** to inspect real multi-timeframe charts (`24H / 7D / 30D / 1Y` backed by CoinGecko + Binance Klines), the **24H Intraday Range Bar**, live open position PnL, **WebSocket Price Alerts**, and instant simulated Buy/Sell orders.
-3. **Open `/portfolio`** to manage your `$10,000` paper-trading workspace—searchable custom **Asset Picker**, live **Asset Allocation Donut Chart**, real-time unrealized PnL, persistent `localStorage` state, **1-click CSV Ledger Export**, active Price Alerts, and *Reset $10K*.
-4. **Test the Staking Yield Simulator & Interactive Product Tour on `/`** and inspect **Security & Architecture (`/security`)**, **Privacy (`/legal/privacy`)**, and **Terms (`/legal/terms`)**.
+> **Flagship FinTech Engineering Case Study**: Built with **Next.js 16 App Router, React 19, TypeScript 5 (strict), and Tailwind CSS v4**, **Klero** is a risk-free cryptocurrency investing & strategy platform designed for Vietnam / SEA and global investors. It combines real-time WebSocket market feeds, a deterministic **Limit & Stop-Loss Order Matching Engine**, **Trade Journal & Behavioral Risk Analytics** (Win Rate, Profit Factor, HHI Concentration, Max Drawdown, FX-Adjusted VND PnL), a **Real-Data VND/USD DCA Backtest Lab** powered by Binance Historical Klines, **Shareable Verified Performance Cards**, and an optional **AI-Enhanced Risk Coach**.
 
 ---
 
-## Legacy Modernization: Before vs After
+## 60-Second Recruiter & Product Walkthrough
 
-| Dimension | Legacy Source (2023) | Modernized FinanceFlow (2026) |
-|---|---|---|
-| **Architecture** | 8 duplicated static `.html` files + Grunt | **Next.js 16 (App Router)**, React Server Components, SSG (`48` static routes) & API Route Handlers |
-| **Styling & UX** | Compiled SCSS + global overrides | **Tailwind CSS v4** (`@theme inline` design tokens), responsive `360px`–`1440px+` layout, WCAG Skip Link & PWA Manifest |
-| **Market Data** | 4 hardcoded tokens with identical mock values | **18 live crypto assets** with official logos, CoinGecko ISR + Binance Klines/WebSocket stream + live USD/VND FX |
-| **Product Depth** | Static marketing copy & dead links | **Multi-Timeframe Charts**, **`$10K` Paper Portfolio**, **CSV Export**, **Live Price Alerts**, **Staking Calculator**, **Watchlist**, **`⌘K` Palette** |
-| **Forms & Backend** | Vanilla JS DOM validation | **React Hook Form + Zod v4** shared schemas, IP rate limiting, `/api/health`, optional **Resend / Webhook** delivery (`.env.example`) |
-| **Trust, SEO & Ops** | No tests, no legal pages, no CI | **21 Vitest unit/API tests**, **GitHub Actions CI**, Security/Privacy/Terms pages, JSON-LD SEO, dynamic OG image, security headers |
+Test every real engineering flow immediately (zero signup required):
+
+1. **Order Engine (`/portfolio` & `/tokens/bitcoin`)**: Place **Market**, **Limit**, or **Stop-Loss** orders with automatic cash/unit margin reservation, live WebSocket auto-fill matching, and 1-click order cancellation.
+2. **Trade Journal, Behavioral Risk & FX-Adjusted VND PnL (`/portfolio` → *Journal & Risk*)**: Tag every trade (`DCA`, `Breakout`, `Dip Buy`, `Rebalance`, `Momentum`, `FOMO`) to track **Win Rate**, **Profit Factor**, **Stop-Loss Coverage %**, **Concentration (HHI)**, **VND Asset vs FX Exchange Impact**, and run the **Klero Risk Coach**.
+3. **Real-Data DCA Strategy Lab (`/lab`)**: Backtest Daily/Weekly/Bi-Weekly/Monthly Dollar-Cost Averaging in **USD or VND (`500K₫ – 5M₫`)** over `90D / 180D / 1Y` using real Binance Klines, comparing ROI & Max Drawdown directly against All-In Lump-Sum investing.
+4. **Shareable Performance Card & CSV Tax Export (`/portfolio`)**: Download a dynamic `1200×630` PNG **Klero Performance Card** (`/api/portfolio/card`) or RFC-4180 formula-safe CSV ledger in one click.
+5. **Global `Ctrl + K` Command Palette & Live `USD ⇄ VND` FX**: Search 18 live assets (official CoinGecko logos), jump to Security/Legal docs, or toggle live USD/VND exchange rates everywhere.
 
 ---
 
@@ -40,47 +28,47 @@ Explore every production workflow immediately (zero signup required):
 
 ```mermaid
 flowchart LR
-    Browser["Client Browser (React 19 PWA)"]
+    UI["Klero Client PWA (Next.js 16 + React 19)"]
     WS["Binance Public WebSocket (1.6s Throttled Batch)"]
-    NextServer["Next.js 16 App Router + API Routes"]
-    Gecko["CoinGecko Markets & Chart API (ISR)"]
-    BinanceRest["Binance 24h Ticker & Klines (Tier-2)"]
-    FX["Open Exchange Rates USD/VND (6h ISR)"]
-    Notify["Optional Resend / Lead Webhook"]
-    LocalStore["localStorage (Portfolio, Alerts, Watchlist, FX Pref)"]
+    Core["Pure FinTech Domain Core (trading-engine, risk-analytics, dca-engine)"]
+    API["Next.js Route Handlers (/api/market, /history, /risk-coach, /portfolio/card, /health)"]
+    Upstream["CoinGecko ISR + Binance Klines + Open Exchange Rates USD/VND"]
+    Store["Storage Boundary (Phase 1: klero_* localStorage | Phase 2: Neon Postgres + Drizzle + Better Auth)"]
 
-    Browser <-->|"Live miniTicker stream + Price Alerts"| WS
-    Browser <-->|"GET /api/market, /api/market/[id]/chart, /api/health"| NextServer
-    NextServer -->|"Tier-1"| Gecko
-    NextServer -.->|"Tier-2 Failover"| BinanceRest
-    NextServer -->|"Live FX"| FX
-    NextServer -.->|"POST /api/contact & /api/newsletter"| Notify
-    Browser <-->|"Persistent sandbox + CSV export"| LocalStore
+    UI <-->|"Live price ticks + auto-match Limit/SL/Alerts"| WS
+    UI <-->|"Deterministic atomic transitions"| Core
+    Core <--> Store
+    UI <--> API
+    API <--> Upstream
 ```
 
 ### Key Engineering Decisions
 
-- **3-Tier Market & Chart Resilience ([src/lib/market-service.ts](src/lib/market-service.ts))**: Every upstream API enforces `AbortSignal.timeout` and cascades cleanly (`CoinGecko ISR → Binance REST / Klines → Deterministic Modelled Curve`), paired with throttled `1.6s` WebSocket tick batching to keep charts and tables live without React render thrashing.
-- **Pure, Testable Financial & Security Core ([src/lib/finance.ts](src/lib/finance.ts))**: Portfolio PnL, weighted cost basis, daily compound staking projections, 24h range calculations, price alert evaluation, and RFC-4180 CSV generation (with spreadsheet formula-injection neutralization) are isolated pure TypeScript functions covered by Vitest.
-- **Real-World Deployment Readiness**: Includes `.env.example` with optional Resend email and generic webhook dispatchers ([src/lib/notifications.ts](src/lib/notifications.ts)), `/api/health` observability endpoint, IP sliding-window rate limiting ([src/lib/rate-limit.ts](src/lib/rate-limit.ts)), PWA [manifest.ts](src/app/manifest.ts), structured JSON-LD (`WebApplication`, `Article`, `FAQPage`), and HTTP security headers in [next.config.ts](next.config.ts).
+- **Pure, Zero-Side-Effect FinTech Domain Cores**:
+  - [src/lib/trading-engine.ts](src/lib/trading-engine.ts): Order lifecycle (`OPEN → FILLED | CANCELLED`), reserved cash / locked coin quantity tracking (eliminates double-spending across concurrent open orders), realized PnL calculation on sells.
+  - [src/lib/risk-analytics.ts](src/lib/risk-analytics.ts): Win Rate, Profit Factor, Herfindahl-Hirschman concentration index (HHI), Stop-Loss protection coverage, behavioral strategy tag matrix, and **FX-Adjusted VND PnL Decomposition** (`Asset PnL` vs `USD/VND FX Drift`).
+  - [src/lib/dca-engine.ts](src/lib/dca-engine.ts): Recurring DCA backtesting against real historical daily candles with peak-to-trough drawdown benchmarked against Day-1 Lump-Sum investing.
+- **3-Tier Resilient Market & Chart Pipeline ([src/lib/market-service.ts](src/lib/market-service.ts))**: Cascades cleanly (`CoinGecko ISR → Binance REST / Klines → Deterministic Fallback`) with strict `AbortSignal.timeout` guards and real-time `USD → VND` FX synchronization.
+- **Production Security & Observability**: Shared client/server **Zod v4** schemas, IP sliding-window rate limiting, RFC-4180 CSV formula-injection neutralization, XSS-escaped JSON-LD (`WebApplication`, `Article`, `FAQPage`), defensive HTTP security headers ([next.config.ts](next.config.ts)), `/api/health`, `/security`, `/legal/privacy`, `/legal/terms`, and optional Resend/Webhook/Gemini integrations via `.env.example`.
 
 ---
 
 ## Tech Stack
 
 - **Core**: Next.js 16.4 (Turbopack), React 19, TypeScript 5 (strict)
-- **Styling & Motion**: Tailwind CSS v4, `DM Sans` (`next/font/google`), Motion (`motion/react`), Embla Carousel, Lucide React
-- **Data Visualization**: Recharts 3 (Interactive Area Charts & Portfolio Allocation Donut)
-- **Forms & Validation**: React Hook Form + Zod v4
-- **Testing & CI**: Vitest 5 (Unit + Route Handler Integration) + GitHub Actions
+- **Styling & Animation**: Tailwind CSS v4 (`@theme inline`), `DM Sans`, Motion (`motion/react`), Embla Carousel, Lucide React
+- **Data Visualization**: Recharts 3 (Interactive Price Curves, Dual DCA Equity Curves & Portfolio Allocation Donut)
+- **Validation & Security**: React Hook Form, Zod v4, sliding-window IP rate limiter, `next/og` dynamic image cards
+- **Testing & CI**: **Vitest 5 (41 Unit & API Route Integration Tests)** + GitHub Actions CI
+- **Phase 2 Roadmap**: Neon Postgres + Drizzle ORM + Better Auth (cloud persistence, server-verified Weekly Trading Arena leaderboard & Telegram Bot price alerts)
 
 ---
 
-## Local Development & Production Configuration
+## Local Development
 
 ```bash
 npm install
-cp .env.example .env.local   # Optional: configure Resend or Webhook for live form delivery
+cp .env.example .env.local   # Optional: add GEMINI_API_KEY / Resend / Webhook credentials
 npm run dev
 ```
 
@@ -91,6 +79,6 @@ Open [http://localhost:3000](http://localhost:3000).
 ```bash
 npm run typecheck  # Strict TypeScript check
 npm run lint       # ESLint (Next.js core-web-vitals + TypeScript)
-npm test           # Run Vitest unit & API integration suite (21 tests)
+npm test           # Run full Vitest unit & API integration test suite
 npm run build      # Production build & static/SSG route generation
 ```

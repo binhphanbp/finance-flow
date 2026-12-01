@@ -32,6 +32,11 @@ import {
   type ChartPoint,
   type ChartTimeframe,
 } from '@/lib/finance';
+import {
+  STRATEGY_TAGS,
+  type OrderType,
+  type TradeStrategyTag,
+} from '@/lib/trading-engine';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
 import { TokenAvatar } from '@/components/tokens/tokens-table';
 import { cn } from '@/lib/utils';
@@ -61,6 +66,8 @@ export function TokenDetailClient({
     usdToVndRate,
     formatPrice,
     portfolio,
+    reservedCashUsd,
+    getReservedAssetQty,
     alerts,
     isWatchlisted,
     toggleWatchlist,
@@ -73,6 +80,11 @@ export function TokenDetailClient({
   const starred = isWatchlisted(token.id);
   const holding = portfolio.valuations.find((v) => v.tokenId === token.id);
   const tokenAlerts = alerts.filter((a) => a.tokenId === token.id);
+  const unreservedCashUsd = Math.max(0, portfolio.cashUsd - reservedCashUsd);
+  const unreservedTokenQty = Math.max(
+    0,
+    (holding?.quantity ?? 0) - getReservedAssetQty(token.id)
+  );
 
   // Chart state
   const [timeframe, setTimeframe] = useState<ChartTimeframe>('7');
@@ -83,7 +95,12 @@ export function TokenDetailClient({
 
   // Paper Trade Simulator state
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
+  const [orderType, setOrderType] = useState<OrderType>('market');
+  const [triggerPriceInput, setTriggerPriceInput] = useState(() =>
+    (initialToken.price * 0.97).toFixed(initialToken.price < 1 ? 4 : 2)
+  );
   const [amountInput, setAmountInput] = useState('500');
+  const [strategyTag, setStrategyTag] = useState<TradeStrategyTag>('DCA');
   const [tradeFeedback, setTradeFeedback] = useState<{
     type: 'success' | 'error';
     message: string;
@@ -193,20 +210,25 @@ export function TokenDetailClient({
   };
 
   const amountUsd = Math.max(0, Number(amountInput) || 0);
+  const effectivePriceUsd =
+    orderType === 'market'
+      ? token.price
+      : Math.max(0.0001, Number(triggerPriceInput) || token.price);
+
   const tradeSummary = useMemo(
     () =>
       calculateTradeSummary({
         side,
         amountUsd,
-        tokenPriceUsd: token.price,
+        tokenPriceUsd: effectivePriceUsd,
       }),
-    [side, amountUsd, token.price]
+    [side, amountUsd, effectivePriceUsd]
   );
 
   const maxAvailableUsd =
     side === 'buy'
-      ? portfolio.cashUsd
-      : (holding?.quantity ?? 0) * token.price;
+      ? unreservedCashUsd
+      : unreservedTokenQty * token.price;
 
   const applyPercent = (pct: number) => {
     const val = Math.floor(maxAvailableUsd * pct * 100) / 100;
@@ -220,11 +242,25 @@ export function TokenDetailClient({
       tokenId: token.id,
       side,
       amountUsd,
+      orderType,
+      triggerPriceUsd:
+        orderType === 'market' ? undefined : Number(triggerPriceInput) || 0,
+      strategyTag,
     });
     if (!res.ok) {
       setTradeFeedback({
         type: 'error',
         message: res.error ?? 'Order failed.',
+      });
+      return;
+    }
+
+    if (res.openOrder) {
+      setTradeFeedback({
+        type: 'success',
+        message: `${res.openOrder.type.replace('_', ' ').toUpperCase()} ${res.openOrder.side.toUpperCase()} ${token.symbol} queued at ${formatPrice(
+          res.openOrder.triggerPriceUsd
+        )}!`,
       });
       return;
     }
@@ -637,53 +673,139 @@ export function TokenDetailClient({
                   </div>
                 ) : null}
 
-              {/* Buy / Sell Tabs */}
-              <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-full bg-canvas p-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSide('buy');
-                    setTradeFeedback(null);
-                  }}
-                  className={cn(
-                    'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer',
-                    side === 'buy'
-                      ? 'bg-emerald-500 text-canvas shadow'
-                      : 'text-ink-muted hover:text-white'
-                  )}
-                >
-                  Buy
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSide('sell');
-                    setTradeFeedback(null);
-                  }}
-                  className={cn(
-                    'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer',
-                    side === 'sell'
-                      ? 'bg-rose-500 text-white shadow'
-                      : 'text-ink-muted hover:text-white'
-                  )}
-                >
-                  Sell
-                </button>
-              </div>
+                {/* Order Type Pills */}
+                <div className="mt-4 grid grid-cols-3 gap-1.5 rounded-2xl bg-canvas p-1">
+                  {(
+                    [
+                      { id: 'market', label: 'Market' },
+                      { id: 'limit', label: 'Limit' },
+                      { id: 'stop_loss', label: 'Stop-Loss' },
+                    ] as const
+                  ).map((ot) => (
+                    <button
+                      key={ot.id}
+                      type="button"
+                      onClick={() => {
+                        const nextSide = ot.id === 'stop_loss' ? 'sell' : side;
+                        setOrderType(ot.id);
+                        setSide(nextSide);
+                        if (ot.id !== 'market') {
+                          const mult =
+                            ot.id === 'stop_loss'
+                              ? 0.94
+                              : nextSide === 'buy'
+                                ? 0.97
+                                : 1.05;
+                          setTriggerPriceInput(
+                            (token.price * mult).toFixed(token.price < 1 ? 4 : 2)
+                          );
+                        }
+                        setTradeFeedback(null);
+                      }}
+                      className={cn(
+                        'rounded-xl py-2 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer',
+                        orderType === ot.id
+                          ? 'bg-brand text-white'
+                          : 'text-ink-muted hover:text-white'
+                      )}
+                    >
+                      {ot.label}
+                    </button>
+                  ))}
+                </div>
 
-              {/* Available Balance */}
-              <div className="mt-5 flex items-center justify-between rounded-2xl bg-canvas/70 px-4 py-3 text-xs">
-                <span className="text-ink-subtle">
-                  {side === 'buy' ? 'Paper Cash Available' : `Your ${token.symbol} Holding`}
-                </span>
-                <span className="font-bold text-white">
-                  {side === 'buy'
-                    ? formatPrice(portfolio.cashUsd)
-                    : `${(holding?.quantity ?? 0).toFixed(token.price > 100 ? 5 : 3)} ${token.symbol}`}
-                </span>
-              </div>
+                {/* Buy / Sell Tabs */}
+                <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-full bg-canvas p-1.5">
+                  <button
+                    type="button"
+                    disabled={orderType === 'stop_loss'}
+                    onClick={() => {
+                      setSide('buy');
+                      if (orderType === 'limit') {
+                        setTriggerPriceInput(
+                          (token.price * 0.97).toFixed(token.price < 1 ? 4 : 2)
+                        );
+                      }
+                      setTradeFeedback(null);
+                    }}
+                    className={cn(
+                      'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed',
+                      side === 'buy'
+                        ? 'bg-emerald-500 text-canvas shadow'
+                        : 'text-ink-muted hover:text-white'
+                    )}
+                  >
+                    Buy
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSide('sell');
+                      if (orderType === 'limit') {
+                        setTriggerPriceInput(
+                          (token.price * 1.05).toFixed(token.price < 1 ? 4 : 2)
+                        );
+                      }
+                      setTradeFeedback(null);
+                    }}
+                    className={cn(
+                      'rounded-full py-2.5 text-xs font-bold uppercase tracking-widest transition-all cursor-pointer',
+                      side === 'sell'
+                        ? 'bg-rose-500 text-white shadow'
+                        : 'text-ink-muted hover:text-white'
+                    )}
+                  >
+                    Sell
+                  </button>
+                </div>
 
-              <form onSubmit={handleTradeSubmit} className="mt-5 space-y-5">
+                {/* Available Balance */}
+                <div className="mt-4 flex items-center justify-between rounded-2xl bg-canvas/70 px-4 py-3 text-xs">
+                  <span className="text-ink-subtle">
+                    {side === 'buy'
+                      ? 'Unreserved Cash'
+                      : `Available ${token.symbol}`}
+                  </span>
+                  <span className="tabular-nums font-bold text-white">
+                    {side === 'buy'
+                      ? formatPrice(unreservedCashUsd)
+                      : `${unreservedTokenQty.toFixed(token.price > 100 ? 5 : 3)} ${token.symbol}`}
+                  </span>
+                </div>
+
+                <form onSubmit={handleTradeSubmit} className="mt-4 space-y-4">
+                  {orderType !== 'market' ? (
+                    <div>
+                      <label
+                        htmlFor="trade-trigger-usd"
+                        className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-ink-subtle"
+                      >
+                        {orderType === 'stop_loss'
+                          ? 'Stop Trigger (USD)'
+                          : 'Limit Price (USD)'}
+                      </label>
+                      <div className="relative">
+                        <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-sm font-bold text-ink-subtle">
+                          $
+                        </span>
+                        <input
+                          id="trade-trigger-usd"
+                          type="number"
+                          min={0}
+                          step="any"
+                          value={triggerPriceInput}
+                          onChange={(e) => {
+                            setTriggerPriceInput(e.target.value);
+                            setTradeFeedback(null);
+                          }}
+                          className="tabular-nums h-[48px] w-full rounded-2xl border border-white/12 bg-canvas pr-14 pl-9 text-sm font-bold text-white outline-none focus:border-brand"
+                        />
+                        <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold text-ink-subtle">
+                          USD
+                        </span>
+                      </div>
+                    </div>
+                  ) : null}
                 <div>
                   <label
                     htmlFor="trade-amount-usd"
@@ -732,26 +854,54 @@ export function TokenDetailClient({
                   </div>
                 </div>
 
-                {/* Order Preview Breakdown */}
+                  {/* Strategy Tag */}
+                  <div>
+                    <span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-ink-subtle">
+                      Journal Tag
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {STRATEGY_TAGS.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setStrategyTag(tag)}
+                          className={cn(
+                            'rounded-full px-2.5 py-1 text-[10px] font-bold transition-colors cursor-pointer',
+                            strategyTag === tag
+                              ? tag === 'FOMO'
+                                ? 'bg-amber-500 text-canvas'
+                                : 'bg-brand text-white'
+                              : 'bg-canvas/75 text-ink-subtle hover:text-white'
+                          )}
+                        >
+                          {tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Order Preview Breakdown */}
                 <div className="space-y-2.5 rounded-2xl border border-white/8 bg-canvas/65 p-4 text-xs">
                   <div className="flex justify-between">
-                    <span className="text-ink-subtle">Live Market Price</span>
-                    <span className="font-semibold text-white">
-                      {formatPrice(token.price)}
+                    <span className="text-ink-subtle">
+                      {orderType === 'market' ? 'Live Market Price' : 'Target Trigger'}
+                    </span>
+                    <span className="tabular-nums font-semibold text-white">
+                      {formatPrice(effectivePriceUsd)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-ink-subtle">
                       Est. {token.symbol} {side === 'buy' ? 'Received' : 'Sold'}
                     </span>
-                    <span className="font-bold text-white">
-                      {tradeSummary.quantity.toFixed(token.price > 100 ? 6 : 4)}{' '}
+                    <span className="tabular-nums font-bold text-white">
+                      {tradeSummary.quantity.toFixed(effectivePriceUsd > 100 ? 6 : 4)}{' '}
                       {token.symbol}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-ink-subtle">Platform Fee (0.1%)</span>
-                    <span className="text-ink-muted">
+                    <span className="tabular-nums text-ink-muted">
                       {formatPrice(tradeSummary.feeUsd)}
                     </span>
                   </div>
@@ -759,7 +909,7 @@ export function TokenDetailClient({
                     <span className="font-bold text-white">
                       {side === 'buy' ? 'Total Cost' : 'Net Proceeds'}
                     </span>
-                    <span className="font-bold text-white">
+                    <span className="tabular-nums font-bold text-white">
                       {formatPrice(tradeSummary.netUsd)}
                     </span>
                   </div>
@@ -768,13 +918,15 @@ export function TokenDetailClient({
                 <button
                   type="submit"
                   className={cn(
-                    'flex h-[56px] w-full items-center justify-center rounded-full text-sm font-bold uppercase tracking-widest transition-all cursor-pointer active:scale-[0.98]',
+                    'flex h-[54px] w-full items-center justify-center rounded-full text-sm font-bold uppercase tracking-widest transition-all cursor-pointer active:scale-[0.98]',
                     side === 'buy'
                       ? 'bg-emerald-500 text-canvas hover:bg-emerald-400'
                       : 'bg-rose-500 text-white hover:bg-rose-400'
                   )}
                 >
-                  Simulate {side === 'buy' ? 'Buy' : 'Sell'} {token.symbol}
+                  {orderType === 'market'
+                    ? `Simulate ${side === 'buy' ? 'Buy' : 'Sell'} ${token.symbol}`
+                    : `Place ${orderType === 'stop_loss' ? 'Stop-Loss' : `Limit ${side === 'buy' ? 'Buy' : 'Sell'}`} ${token.symbol}`}
                 </button>
               </form>
 

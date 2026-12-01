@@ -45,7 +45,7 @@ export async function POST(request: Request) {
         ok: true,
         email: parsed.data.email,
         delivery: delivery.provider,
-        message: 'Subscribed to the FinanceFlow weekly crypto newsletter.',
+        message: 'Subscribed to the Klero weekly crypto newsletter.',
       },
       { status: 200 }
     );

@@ -5,7 +5,7 @@ import { Reveal } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Live Crypto Markets & Tokens',
   description:
-    'Track live cryptocurrency prices, 24-hour market changes, 7-day trendlines, watchlist favorites, and open interactive charts on FinanceFlow.',
+    'Track live cryptocurrency prices, 24-hour market changes, 7-day trendlines, watchlist favorites, and open interactive charts on Klero.',
 };
 
 export default function TokensPage() {

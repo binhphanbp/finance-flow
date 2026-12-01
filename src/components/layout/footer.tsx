@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
-import { NAV_ITEMS, SOCIAL_LINKS } from '@/data/site';
+import { FOOTER_MENU_ITEMS, SOCIAL_LINKS } from '@/data/site';
 import { Button } from '@/components/ui/button';
 import { AppleIcon, PlayStoreIcon } from '@/components/ui/icons';
 import { useDownloadModal } from '@/components/layout/download-modal';
@@ -31,8 +31,8 @@ export function Footer() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const leftMenu = NAV_ITEMS.slice(0, 4);
-  const rightMenu = NAV_ITEMS.slice(4);
+  const leftMenu = FOOTER_MENU_ITEMS.slice(0, 4);
+  const rightMenu = FOOTER_MENU_ITEMS.slice(4);
 
   return (
     <footer className="relative bg-surface pt-14 pb-20 sm:pb-9">
@@ -42,14 +42,14 @@ export function Footer() {
           <Link
             href="/"
             className="inline-flex items-center transition-opacity hover:opacity-85"
-            aria-label="FinanceFlow Home"
+            aria-label="Klero Home"
           >
             <Image
-              src="/img/logo-financeflow.svg"
-              alt="FinanceFlow"
-              width={154}
-              height={30}
-              className="h-[30px] w-auto"
+              src="/img/logo-klero.svg"
+              alt="Klero"
+              width={118}
+              height={32}
+              className="h-[32px] w-auto"
             />
           </Link>
 
@@ -60,7 +60,7 @@ export function Footer() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Follow FinanceFlow on ${social.name}`}
+                aria-label={`Follow Klero on ${social.name}`}
                 className="inline-flex transition-opacity duration-300 hover:opacity-75"
               >
                 <Image
@@ -141,7 +141,7 @@ export function Footer() {
         <div className="mt-16 border-t border-white/20 pt-7 lg:mt-24">
           <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:pr-16">
             <p className="text-[14px] text-ink-muted sm:text-[15px]">
-              © {new Date().getFullYear()} FinanceFlow, Inc. All rights reserved.
+              © {new Date().getFullYear()} Klero, Inc. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium uppercase tracking-[0.08em] text-ink-subtle sm:text-[13px]">
               <Link href="/security" className="transition-colors hover:text-white">
@@ -160,7 +160,7 @@ export function Footer() {
                 Terms
               </Link>
               <a
-                href="https://github.com/binhphanbp/finance-flow"
+                href="https://github.com/binhphanbp/klero"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-white"

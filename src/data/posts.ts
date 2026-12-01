@@ -48,7 +48,7 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/news-1.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'Visualizing multi-asset volatility bands and automated rebalancing inside FinanceFlow.',
+      'Visualizing multi-asset volatility bands and automated rebalancing inside Klero.',
     author: {
       name: 'Marcus Lindqvist',
       role: 'Chief Executive Officer',
@@ -81,7 +81,7 @@ export const BLOG_POSTS: BlogPost[] = [
         heading: 'Turning Volatility Into Long-Term Edge',
         level: 3,
         paragraphs: [
-          'When paired with transparent analytics and disciplined execution, market swings shift from a source of anxiety into a compounding advantage. FinanceFlow’s unified dashboard gives you instant visibility into correlation, drawdown exposure, and staking yields at a glance.',
+          'When paired with transparent analytics and disciplined execution, market swings shift from a source of anxiety into a compounding advantage. Klero’s unified dashboard gives you instant visibility into correlation, drawdown exposure, and staking yields at a glance.',
         ],
       },
     ],
@@ -99,7 +99,7 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/news-1.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'On-chain capital inflows and institutional custody adoption metrics compiled by FinanceFlow Research.',
+      'On-chain capital inflows and institutional custody adoption metrics compiled by Klero Research.',
     author: {
       name: 'Rachel Tan',
       role: 'Head of Market Research',
@@ -231,7 +231,7 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/post-01.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'Proof-of-Stake energy benchmarks and ESG-aligned digital asset allocation inside FinanceFlow.',
+      'Proof-of-Stake energy benchmarks and ESG-aligned digital asset allocation inside Klero.',
     author: {
       name: 'Elena Morales',
       role: 'ESG & Protocol Strategist',
@@ -343,7 +343,7 @@ export const BLOG_POSTS: BlogPost[] = [
           'Native protocol staking lets long-term holders grow their token balance passively without taking on exotic smart-contract risks.',
         ],
         bullets: [
-          'Automate recurring weekly buys inside FinanceFlow to eliminate timing stress.',
+          'Automate recurring weekly buys inside Klero to eliminate timing stress.',
           'Review asset weights quarterly and rebalance back to your target risk profile.',
           'Enable biometric + authenticator 2FA and store recovery backups offline.',
         ],
@@ -363,21 +363,21 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/post-04.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'Multi-layered security verification workflow inside the FinanceFlow mobile app.',
+      'Multi-layered security verification workflow inside the Klero mobile app.',
     author: {
       name: 'David Park',
       role: 'Chief Security Officer',
       avatar: '/img/avt-operations.jpg',
     },
     intro:
-      'Owning digital assets puts real financial sovereignty in your hands. Pair FinanceFlow’s 256-bit encryption and MPC security engine with smart personal security hygiene to keep your accounts fortress-safe.',
+      'Owning digital assets puts real financial sovereignty in your hands. Pair Klero’s 256-bit encryption and MPC security engine with smart personal security hygiene to keep your accounts fortress-safe.',
     sections: [
       {
         heading: 'Layered Defense for Modern Investors',
         level: 2,
         paragraphs: [
           'Never rely on a single password. Modern passkeys and hardware security keys eliminate phishing risks by cryptographically binding logins to verified domains.',
-          'Inside FinanceFlow, withdrawal allowlists and instant push notifications ensure every movement of funds requires explicit biometric confirmation.',
+          'Inside Klero, withdrawal allowlists and instant push notifications ensure every movement of funds requires explicit biometric confirmation.',
         ],
       },
       {
@@ -398,7 +398,7 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'mobile-trading-app-release-v3',
-    title: 'Introducing FinanceFlow Mobile 3.0: Instant Swaps & Live Alerts',
+    title: 'Introducing Klero Mobile 3.0: Instant Swaps & Live Alerts',
     excerpt:
       'Take a tour of our redesigned iOS & Android experience featuring ultra-fast charting, widget trackers, and Face ID execution.',
     category: 'Apps',
@@ -407,14 +407,14 @@ export const BLOG_POSTS: BlogPost[] = [
     coverImage: '/img/news-2.jpg',
     inlineImage: '/img/blog-detail-01.jpg',
     inlineCaption:
-      'FinanceFlow Mobile 3.0 delivers 60fps interactive charts and single-tap token swaps.',
+      'Klero Mobile 3.0 delivers 60fps interactive charts and single-tap token swaps.',
     author: {
       name: 'Hannah Nguyen',
       role: 'Co-Founder & Head of Product',
       avatar: '/img/avt-author-4.jpg',
     },
     intro:
-      'We rebuilt the FinanceFlow mobile experience from the ground up for speed, clarity, and effortless one-handed control. Whether you are checking portfolio PnL on the go or executing a limit order during breaking news, Mobile 3.0 responds instantaneously.',
+      'We rebuilt the Klero mobile experience from the ground up for speed, clarity, and effortless one-handed control. Whether you are checking portfolio PnL on the go or executing a limit order during breaking news, Mobile 3.0 responds instantaneously.',
     sections: [
       {
         heading: 'Redesigned for Zero-Friction Execution',

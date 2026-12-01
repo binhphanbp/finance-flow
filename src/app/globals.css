@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Faithful FinanceFlow palette: deep midnight navy, architectural surface, royal blue */
+  /* Faithful Klero palette: deep midnight navy, architectural surface, royal blue */
   --color-canvas: #010725;
   --color-surface: #010d50;
   --color-surface-elevated: #051463;
@@ -17,7 +17,7 @@
   --font-sans: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, sans-serif;
 
   /* Radii */
-  --radius-card: 2.5rem; /* 40px signature FinanceFlow card radius */
+  --radius-card: 2.5rem; /* 40px signature Klero card radius */
   --radius-pill: 9999px;
 }
 
@@ -84,7 +84,7 @@ body {
   }
 }
 
-/* Fluid heading scale matching original FinanceFlow proportions */
+/* Fluid heading scale matching original Klero proportions */
 .ff-h1 {
   font-size: clamp(2rem, 4.4vw + 0.65rem, 4.125rem); /* 32px -> 66px */
   line-height: 1.16;

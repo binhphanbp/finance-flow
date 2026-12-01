@@ -1,8 +1,8 @@
 {
-  "name": "finance-flow",
-  "version": "2.0.0",
+  "name": "klero",
+  "version": "3.0.0",
   "private": true,
-  "description": "Modern cryptocurrency trading & portfolio platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and Motion.",
+  "description": "Klero — Real-time crypto paper-trading, Limit/Stop-Loss order engine, VND/USD DCA backtest lab & behavioral risk analytics platform built with Next.js 16, React 19, TypeScript, and Tailwind CSS v4.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

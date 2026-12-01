@@ -14,7 +14,7 @@ export function LatestNewsSection() {
             <h2 className="ff-h2 text-white">Browse our latest news</h2>
             <p className="max-w-[460px] text-[16px] leading-relaxed text-ink-muted md:text-[18px]">
               Stay updated with the latest market intelligence, product releases,
-              and on-chain analysis from FinanceFlow.
+              and on-chain analysis from Klero.
             </p>
           </div>
         </Reveal>

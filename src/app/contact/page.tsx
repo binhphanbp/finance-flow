@@ -10,7 +10,7 @@ import { Reveal } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Contact Us',
   description:
-    'Get in touch with the FinanceFlow team for support, enterprise inquiries, partnerships, or read answers to frequently asked questions.',
+    'Get in touch with the Klero team for support, enterprise inquiries, partnerships, or read answers to frequently asked questions.',
 };
 
 export default function ContactPage() {

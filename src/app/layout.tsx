@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   description: SITE_CONFIG.description,
   keywords: [
-    'FinanceFlow',
+    'Klero',
     'cryptocurrency',
     'crypto wallet',
     'bitcoin',

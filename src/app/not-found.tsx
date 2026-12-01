@@ -26,7 +26,7 @@ export default function NotFound() {
           <h1 className="ff-h2 mt-5 text-white">Page Not Found</h1>
           <p className="mt-4 text-[16px] leading-relaxed text-ink-muted md:text-[18px]">
             The page you’re looking for can’t be found. Double-check the URL and
-            try again, or head back to explore FinanceFlow.
+            try again, or head back to explore Klero.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
             <LinkButton href="/tokens" className="w-full sm:w-auto">

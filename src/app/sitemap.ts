@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '',
     '/tokens',
     '/portfolio',
+    '/lab',
     '/about',
     '/pricing',
     '/blog',

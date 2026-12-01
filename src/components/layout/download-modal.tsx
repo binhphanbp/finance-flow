@@ -116,7 +116,7 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
                 id="download-modal-title"
                 className="mt-2 text-2xl font-bold tracking-tight text-white md:text-3xl"
               >
-                Download FinanceFlow
+                Download Klero
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted md:text-base">
                 Trade 350+ cryptocurrencies, track live alerts, and earn daily staking
@@ -157,7 +157,7 @@ export function DownloadModalProvider({ children }: { children: ReactNode }) {
                   <svg
                     viewBox="0 0 100 100"
                     className="h-full w-full"
-                    aria-label={`QR code for FinanceFlow ${platform === 'ios' ? 'iOS' : 'Android'} app`}
+                    aria-label={`QR code for Klero ${platform === 'ios' ? 'iOS' : 'Android'} app`}
                   >
                     <rect width="100" height="100" fill="#ffffff" />
                     {/* Corner finders */}

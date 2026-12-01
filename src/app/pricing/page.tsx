@@ -7,7 +7,7 @@ import { Reveal } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'Transparent, flexible pricing tiers for FinanceFlow—from the free Starter paper-trading tier to Pro analytics and Institutional MPC custody.',
+    'Transparent, flexible pricing tiers for Klero—from the free Starter paper-trading tier to Pro analytics and Institutional MPC custody.',
 };
 
 export default function PricingPage() {

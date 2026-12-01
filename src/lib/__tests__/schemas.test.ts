@@ -3,7 +3,7 @@ import { contactSchema, newsletterSchema } from '@/lib/schemas';
 
 describe('Validation schemas', () => {
   it('validates newsletter emails and rejects invalid formats', () => {
-    expect(newsletterSchema.safeParse({ email: 'dev@financeflow.io' }).success).toBe(true);
+    expect(newsletterSchema.safeParse({ email: 'dev@klero.io' }).success).toBe(true);
     expect(newsletterSchema.safeParse({ email: 'not-an-email' }).success).toBe(false);
     expect(newsletterSchema.safeParse({ email: '   ' }).success).toBe(false);
   });
@@ -14,7 +14,7 @@ describe('Validation schemas', () => {
       email: 'binh@example.com',
       company: '',
       subject: 'Pro Plan Inquiry',
-      message: 'I would like to explore FinanceFlow Pro for our team.',
+      message: 'I would like to explore Klero Pro for our team.',
     });
     expect(validWithoutCompany.success).toBe(true);
 

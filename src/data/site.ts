@@ -4,20 +4,26 @@ export interface NavItem {
 }
 
 export const SITE_CONFIG = {
-  name: 'FinanceFlow',
-  tagline: 'Buy, trade, and hold 350+ cryptocurrencies',
+  name: 'Klero',
+  tagline: 'Practice, backtest, and master 350+ cryptocurrencies',
   description:
-    'Manage your crypto portfolio effortlessly with FinanceFlow. Track live WebSocket markets, trade digital assets, forecast daily staking yields, and protect your wealth with institutional-grade MPC custody.',
-  url: 'https://finance-flow-xi-dusky.vercel.app',
+    'Klero combines live WebSocket crypto markets, Limit & Stop-Loss paper trading, real-data VND/USD DCA backtesting, and behavioral risk analytics in one unified FinTech platform.',
+  url: 'https://klero-trade.vercel.app',
+  githubUrl: 'https://github.com/binhphanbp/klero',
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Tokens', href: '/tokens' },
+  { label: 'Markets', href: '/tokens' },
   { label: 'Portfolio', href: '/portfolio' },
+  { label: 'DCA Lab', href: '/lab' },
+  { label: 'Pricing', href: '/pricing' },
+  { label: 'About', href: '/about' },
   { label: 'Blog', href: '/blog' },
+];
+
+export const FOOTER_MENU_ITEMS: NavItem[] = [
+  ...NAV_ITEMS,
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -49,19 +55,19 @@ export const SOCIAL_LINKS = [
 
 export const CONTACT_EMAILS = [
   {
-    label: 'hello@financeflow.io',
+    label: 'hello@klero.io',
     role: 'General & Enterprise Inquiries',
-    href: 'mailto:hello@financeflow.io',
+    href: 'mailto:hello@klero.io',
   },
   {
-    label: 'support@financeflow.io',
+    label: 'support@klero.io',
     role: '24/7 Account & Trading Support',
-    href: 'mailto:support@financeflow.io',
+    href: 'mailto:support@klero.io',
   },
   {
-    label: 'security@financeflow.io',
+    label: 'security@klero.io',
     role: 'Security Audits & Bug Bounty',
-    href: 'mailto:security@financeflow.io',
+    href: 'mailto:security@klero.io',
   },
 ] as const;
 

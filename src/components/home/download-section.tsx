@@ -46,7 +46,7 @@ export function DownloadSection() {
               <div className="mt-10 flex justify-center">
                 <Image
                   src="/img/iphone-scdownload-1.png"
-                  alt="FinanceFlow iOS app mockup"
+                  alt="Klero iOS app mockup"
                   width={380}
                   height={420}
                   sizes="(max-width: 768px) 300px, 380px"
@@ -79,7 +79,7 @@ export function DownloadSection() {
               <div className="mt-10 flex justify-center">
                 <Image
                   src="/img/iphone-scdownload-2.png"
-                  alt="FinanceFlow Android app mockup"
+                  alt="Klero Android app mockup"
                   width={380}
                   height={420}
                   sizes="(max-width: 768px) 300px, 380px"

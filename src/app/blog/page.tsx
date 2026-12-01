@@ -9,7 +9,7 @@ import { Reveal } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Blog',
   description:
-    'Stay informed with FinanceFlow’s latest crypto research, product releases, security checklists, and portfolio tutorials.',
+    'Stay informed with Klero’s latest crypto research, product releases, security checklists, and portfolio tutorials.',
 };
 
 export default function BlogPage() {

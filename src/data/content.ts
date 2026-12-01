@@ -111,9 +111,9 @@ export const EARN_SECTIONS: EarnSectionData[] = [
     id: 'earn-rewards',
     heading: 'Earn daily rewards on your idle tokens',
     description:
-      'Put your crypto to work automatically with FinanceFlow. Earn competitive staking yields daily while keeping instant liquidity.',
+      'Put your crypto to work automatically with Klero. Earn competitive staking yields daily while keeping instant liquidity.',
     image: '/img/double-iphone.png',
-    imageAlt: 'FinanceFlow mobile portfolio and staking rewards interface',
+    imageAlt: 'Klero mobile portfolio and staking rewards interface',
     imageSide: 'left',
     highlights: [
       { icon: '/img/icon-lowest-fees.svg', label: 'Lowest fees in market' },
@@ -127,7 +127,7 @@ export const EARN_SECTIONS: EarnSectionData[] = [
     description:
       'Synchronize your watchlists, order history, and automated rebalancing rules across mobile and desktop with zero latency.',
     image: '/img/laptop.svg',
-    imageAlt: 'FinanceFlow desktop trading terminal on laptop',
+    imageAlt: 'Klero desktop trading terminal on laptop',
     imageSide: 'right',
     highlights: [
       { icon: '/img/icon-100-private.svg', label: '100% Private data' },
@@ -147,7 +147,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 't1',
     quote:
-      '“FinanceFlow completely streamlined how I diversify my digital assets. From transparent fee previews to daily staking payouts, everything feels effortless and reliable.”',
+      '“Klero completely streamlined how I diversify my digital assets. From transparent fee previews to daily staking payouts, everything feels effortless and reliable.”',
     author: 'Claire Bennett',
     role: 'Angel Investor',
     date: 'October 14, 2025',
@@ -201,7 +201,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 't7',
     quote:
-      '“Consolidating four fragmented wallets into FinanceFlow cut my tracking overhead in half and gave me one reliable real-time dashboard.”',
+      '“Consolidating four fragmented wallets into Klero cut my tracking overhead in half and gave me one reliable real-time dashboard.”',
     author: 'Maya Lin',
     role: 'DeFi Researcher',
     date: 'May 8, 2026',
@@ -282,7 +282,7 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   },
   {
     year: '2026',
-    title: 'FinanceFlow 3.0 & Paper Sandbox',
+    title: 'Klero 3.0 & Paper Sandbox',
     description:
       'Debuted our unified WebSocket trading terminal, instant $10,000 paper-trading sandbox, and multi-currency USD/VND analytics.',
   },
@@ -378,12 +378,12 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Every visitor automatically receives $10,000 in simulated paper capital synced to live market prices. You can buy, sell, inspect unrealized PnL, and reset your sandbox anytime—stored privately in your browser with zero account signup required.',
   },
   {
-    question: 'Can I access FinanceFlow across web, desktop, and mobile?',
+    question: 'Can I access Klero across web, desktop, and mobile?',
     answer:
-      'Yes. FinanceFlow runs seamlessly in any modern browser and pairs with native iOS and Android apps featuring biometric passkey sign-in and synchronized watchlists.',
+      'Yes. Klero runs seamlessly in any modern browser and pairs with native iOS and Android apps featuring biometric passkey sign-in and synchronized watchlists.',
   },
   {
-    question: 'How does FinanceFlow protect customer assets and data?',
+    question: 'How does Klero protect customer assets and data?',
     answer:
       'Security is engineered at every layer: SOC 2 Type II operational controls, 256-bit TLS/AES encryption, Multi-Party Computation (MPC) cold storage for the vast majority of funds, and quarterly Proof-of-Reserves attestations.',
   },
@@ -393,7 +393,7 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Yes. You can upgrade, downgrade to the free Starter tier, or cancel your Pro or Institutional subscription anytime from billing settings with zero cancellation fees.',
   },
   {
-    question: 'Where do FinanceFlow’s live cryptocurrency prices come from?',
+    question: 'Where do Klero’s live cryptocurrency prices come from?',
     answer:
       'Market metrics combine cached CoinGecko market endpoints with real-time Binance WebSocket streams and deterministic fallback resilience so charts and prices remain fast and reliable even during peak volatility.',
   },

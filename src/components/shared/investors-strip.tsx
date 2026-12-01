@@ -11,7 +11,7 @@ interface InvestorsStripProps {
 
 export function InvestorsStrip({
   title,
-  description = 'FinanceFlow has been featured on',
+  description = 'Klero has been featured on',
   className,
 }: InvestorsStripProps) {
   return (

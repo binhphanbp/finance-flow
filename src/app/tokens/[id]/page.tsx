@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `${token.name} (${token.symbol}) Live Price & Chart`,
-    description: `Inspect ${token.name} (${token.symbol}) live market price, interactive historical chart, market cap, and paper-trade simulator on FinanceFlow.`,
+    description: `Inspect ${token.name} (${token.symbol}) live market price, interactive historical chart, market cap, and paper-trade simulator on Klero.`,
   };
 }
 

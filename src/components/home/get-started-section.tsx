@@ -153,12 +153,12 @@ export function GetStartedSection() {
               <button
                 type="button"
                 onClick={openPlayer}
-                aria-label="Play FinanceFlow interactive product walkthrough"
+                aria-label="Play Klero interactive product walkthrough"
                 className="group relative block aspect-[16/10] w-full overflow-hidden rounded-[28px] border border-white/10 bg-surface text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:rounded-[40px]"
               >
                 <Image
                   src="/img/walkthrough-cover.jpg"
-                  alt="FinanceFlow desktop and mobile platform walkthrough preview"
+                  alt="Klero desktop and mobile platform walkthrough preview"
                   fill
                   sizes="(max-width: 1024px) 100vw, 60vw"
                   className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
@@ -187,7 +187,7 @@ export function GetStartedSection() {
         </div>
       </section>
 
-      {/* Interactive Branded FinanceFlow Product Tour Modal */}
+      {/* Interactive Branded Klero Product Tour Modal */}
       <AnimatePresence>
         {playerOpen ? (
           <motion.div
@@ -199,7 +199,7 @@ export function GetStartedSection() {
             className="fixed inset-0 z-50 flex items-center justify-center bg-canvas/90 p-4 backdrop-blur-md"
             role="dialog"
             aria-modal="true"
-            aria-label="FinanceFlow interactive product walkthrough"
+            aria-label="Klero interactive product walkthrough"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -213,8 +213,8 @@ export function GetStartedSection() {
               <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-3.5 sm:px-6 sm:py-4">
                 <div className="flex items-center gap-3">
                   <Image
-                    src="/img/logo-financeflow.svg"
-                    alt="FinanceFlow"
+                    src="/img/logo-klero.svg"
+                    alt="Klero"
                     width={120}
                     height={24}
                     className="h-5 w-auto"

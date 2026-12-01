@@ -25,7 +25,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { NAV_ITEMS } from '@/data/site';
+import { FOOTER_MENU_ITEMS } from '@/data/site';
 import { BLOG_POSTS } from '@/data/posts';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
 import { useDownloadModal } from '@/components/layout/download-modal';
@@ -172,7 +172,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
       {
         id: 'action-download',
         group: 'Quick Actions',
-        title: 'Download FinanceFlow Mobile App',
+        title: 'Download Klero Mobile App',
         subtitle: 'Get iOS & Android QR install links',
         icon: <Smartphone className="h-4 w-4 text-blue-300" />,
         onSelect: () => {
@@ -202,7 +202,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     );
 
     const allPages = [
-      ...NAV_ITEMS,
+      ...FOOTER_MENU_ITEMS,
       { label: 'Security & Trust', href: '/security' },
       { label: 'Privacy Policy', href: '/legal/privacy' },
       { label: 'Terms of Service', href: '/legal/terms' },
@@ -415,7 +415,7 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
                   <span>Esc Close</span>
                 </div>
                 <span className="font-semibold text-blue-300">
-                  FinanceFlow Command
+                  Klero Command
                 </span>
               </div>
             </motion.div>

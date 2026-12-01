@@ -13,7 +13,7 @@ import { Reveal, StaggerContainer, StaggerItem } from '@/components/ui/motion';
 export const metadata: Metadata = {
   title: 'Security & Architecture',
   description:
-    'Learn how FinanceFlow secures accounts with MPC custody architecture, SOC 2 Type II controls, quarterly Proof-of-Reserves, and resilient market data pipelines.',
+    'Learn how Klero secures accounts with MPC custody architecture, SOC 2 Type II controls, quarterly Proof-of-Reserves, and resilient market data pipelines.',
 };
 
 const SECURITY_PILLARS = [
@@ -65,7 +65,7 @@ export default function SecurityPage() {
           <Reveal className="mx-auto max-w-[700px] text-center">
             <h1 className="ff-h1 text-white">Security & Trust</h1>
             <p className="mt-5 text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
-              Security at FinanceFlow is engineered into every layer—from MPC
+              Security at Klero is engineered into every layer—from MPC
               custody design and API boundary validation to transparent market
               data provenance and client-isolated paper trading.
             </p>
@@ -148,10 +148,10 @@ export default function SecurityPage() {
                   Discovered a potential security issue? Report findings directly
                   to{' '}
                   <a
-                    href="mailto:security@financeflow.io"
+                    href="mailto:security@klero.io"
                     className="font-semibold text-blue-300 underline underline-offset-4 hover:text-white"
                   >
-                    security@financeflow.io
+                    security@klero.io
                   </a>
                   . Our engineering security team acknowledges valid reports
                   within 24 hours.

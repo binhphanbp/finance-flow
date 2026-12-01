@@ -22,7 +22,7 @@ export function FaqAccordion() {
             >
               <span>{item.question}</span>
 
-              {/* Signature FinanceFlow minimalist + / - animated bar icon */}
+              {/* Signature Klero minimalist + / - animated bar icon */}
               <span
                 aria-hidden="true"
                 className="relative flex h-7 w-7 shrink-0 items-center justify-center"

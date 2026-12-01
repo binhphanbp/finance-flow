@@ -85,7 +85,7 @@ export function ContactForm() {
         </div>
         <h2 className="ff-h2 text-white">Message Sent!</h2>
         <p className="max-w-lg text-[16px] leading-[1.7] text-ink-muted md:text-[18px]">
-          Thank you for contacting FinanceFlow. Our specialist team has received
+          Thank you for contacting Klero. Our specialist team has received
           your inquiry and will get back to you within 24 hours.
         </p>
         <Button

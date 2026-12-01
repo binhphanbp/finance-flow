@@ -4,8 +4,8 @@ export async function GET() {
   return NextResponse.json(
     {
       status: 'ok',
-      service: 'finance-flow',
-      version: '2.1.0',
+      service: 'klero',
+      version: '3.0.0',
       timestamp: new Date().toISOString(),
     },
     {
