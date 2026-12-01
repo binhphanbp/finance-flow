@@ -23,7 +23,7 @@ function Sparkline({ data, positive }: { data: number[]; positive: boolean }) {
   const min = Math.min(...data);
   const max = Math.max(...data);
   const range = max - min || 1;
-  const width = 92;
+  const width = 84;
   const height = 28;
   const points = data
     .map((val, idx) => {
@@ -38,7 +38,7 @@ function Sparkline({ data, positive }: { data: number[]; positive: boolean }) {
       width={width}
       height={height}
       viewBox={`0 0 ${width} ${height}`}
-      className="overflow-visible"
+      className="block h-7 w-[84px] max-w-full shrink-0"
       aria-hidden="true"
     >
       <polyline
@@ -297,9 +297,9 @@ export function TokensTable() {
       </div>
 
       {/* Desktop Table Header */}
-      <div className="mt-9 hidden grid-cols-12 items-center gap-4 border-b border-white/15 pb-4 text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle lg:grid">
-        <div className="col-span-3">Asset</div>
-        <div className="col-span-2">
+      <div className="mt-9 hidden items-center border-b border-white/15 pb-4 text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle lg:grid lg:grid-cols-[minmax(185px,1.9fr)_minmax(118px,1.2fr)_86px_minmax(88px,0.9fr)_74px_84px_188px] lg:gap-3 lg:px-3 xl:grid-cols-[minmax(230px,2.1fr)_minmax(138px,1.3fr)_96px_minmax(108px,1fr)_86px_96px_210px] xl:gap-4">
+        <div>Asset</div>
+        <div>
           <button
             type="button"
             onClick={() => handleSort('price')}
@@ -309,7 +309,7 @@ export function TokensTable() {
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="col-span-1">
+        <div>
           <button
             type="button"
             onClick={() => handleSort('change24h')}
@@ -319,17 +319,17 @@ export function TokensTable() {
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="col-span-2">
+        <div>
           <button
             type="button"
             onClick={() => handleSort('marketCap')}
-            className="inline-flex items-center gap-1.5 uppercase hover:text-white cursor-pointer"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap uppercase hover:text-white cursor-pointer"
           >
             Market Cap
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="col-span-1">
+        <div>
           <button
             type="button"
             onClick={() => handleSort('volume24h')}
@@ -339,8 +339,8 @@ export function TokensTable() {
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
         </div>
-        <div className="col-span-1">7D Trend</div>
-        <div className="col-span-2 text-right">Action</div>
+        <div className="whitespace-nowrap">7D Trend</div>
+        <div className="text-right">Action</div>
       </div>
 
       {/* Token Rows */}
@@ -361,15 +361,15 @@ export function TokensTable() {
               <div
                 key={token.id}
                 className={cn(
-                  'group grid grid-cols-1 gap-3.5 py-5 transition-colors hover:bg-surface/55 lg:grid-cols-12 lg:items-center lg:gap-4 lg:px-3 lg:py-5',
+                  'group grid grid-cols-1 gap-3.5 py-5 transition-colors hover:bg-surface/55 lg:grid-cols-[minmax(185px,1.9fr)_minmax(118px,1.2fr)_86px_minmax(88px,0.9fr)_74px_84px_188px] lg:items-center lg:gap-3 lg:px-3 lg:py-5 xl:grid-cols-[minmax(230px,2.1fr)_minmax(138px,1.3fr)_96px_minmax(108px,1fr)_86px_96px_210px] xl:gap-4',
                   flash === 'up' && 'bg-emerald-500/8',
                   flash === 'down' && 'bg-rose-500/8'
                 )}
               >
-                {/* Row 1 on Mobile/Tablet (Asset + Price/24h); unwrapped into 12-col table on lg+ */}
+                {/* Row 1 on Mobile/Tablet (Asset + Price/24h); unwrapped into 7-col table on lg+ */}
                 <div className="flex items-center justify-between gap-3 lg:contents">
                   {/* Asset + Star */}
-                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5 lg:col-span-3">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
                     <button
                       type="button"
                       onClick={() => toggleWatchlist(token.id)}
@@ -413,10 +413,10 @@ export function TokensTable() {
                   {/* Price & 24h grouped right on Mobile/Tablet; separate columns on lg+ */}
                   <div className="flex shrink-0 flex-col items-end gap-1 lg:contents">
                     {/* Price */}
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0">
                       <p
                         className={cn(
-                          'tabular-nums text-[15px] font-bold transition-colors sm:text-[16px]',
+                          'tabular-nums truncate text-[15px] font-bold transition-colors sm:text-[16px]',
                           flash === 'up'
                             ? 'text-emerald-300'
                             : flash === 'down'
@@ -429,10 +429,10 @@ export function TokensTable() {
                     </div>
 
                     {/* 24h % */}
-                    <div className="lg:col-span-1">
+                    <div>
                       <span
                         className={cn(
-                          'tabular-nums inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold sm:py-1 sm:text-xs',
+                          'tabular-nums inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold sm:py-1 sm:text-xs',
                           positive
                             ? 'bg-emerald-500/15 text-emerald-300'
                             : 'bg-rose-500/15 text-rose-300'
@@ -454,38 +454,38 @@ export function TokensTable() {
                 <div className="flex flex-wrap items-center justify-between gap-3 pl-10 sm:pl-11 lg:contents">
                   <div className="flex items-center gap-5 lg:contents">
                     {/* Market Cap */}
-                    <div className="lg:col-span-2">
+                    <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
                         MCap
                       </span>
-                      <p className="tabular-nums text-[13px] font-semibold text-white lg:text-[15px]">
+                      <p className="tabular-nums truncate text-[13px] font-semibold text-white lg:text-[14px] xl:text-[15px]">
                         {formatPrice(token.marketCap, { compact: true })}
                       </p>
                     </div>
 
                     {/* 24h Volume */}
-                    <div className="lg:col-span-1">
+                    <div className="min-w-0">
                       <span className="block text-[10px] font-bold uppercase tracking-wider text-ink-subtle lg:hidden">
                         24h Vol
                       </span>
-                      <p className="tabular-nums text-[13px] font-medium text-ink-muted lg:text-xs">
+                      <p className="tabular-nums truncate text-[13px] font-medium text-ink-muted lg:text-xs">
                         {formatPrice(token.volume24h, { compact: true })}
                       </p>
                     </div>
                   </div>
 
                   {/* 7D Sparkline — visible on Tablet (sm+) & Desktop */}
-                  <div className="hidden sm:block lg:col-span-1">
+                  <div className="hidden items-center sm:flex">
                     <Sparkline data={token.sparkline} positive={positive} />
                   </div>
 
                   {/* Actions */}
-                  <div className="ml-auto flex items-center gap-2 lg:col-span-2 lg:ml-0 lg:justify-end">
+                  <div className="ml-auto flex shrink-0 items-center justify-end gap-1.5 lg:ml-0 xl:gap-2">
                     <Link
                       href={`/tokens/${token.id}`}
-                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-4 text-[11px] font-bold uppercase tracking-wider text-white transition-all hover:bg-white hover:text-brand sm:h-10 sm:text-xs"
+                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-3.5 text-[11px] font-bold uppercase tracking-wider text-white transition-all hover:bg-white hover:text-brand xl:h-10 xl:px-4 xl:text-xs"
                     >
-                      <BarChart3 className="h-3.5 w-3.5" />
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" />
                       Chart & Trade
                     </Link>
                     <a
@@ -494,7 +494,7 @@ export function TokensTable() {
                       rel="noopener noreferrer"
                       aria-label={`Visit ${token.name} official website`}
                       title="Official website"
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-ink-muted transition-colors hover:border-white/40 hover:text-white sm:h-10 sm:w-10"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/12 bg-surface text-ink-muted transition-colors hover:border-white/40 hover:text-white xl:h-10 xl:w-10"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
