@@ -201,16 +201,23 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
         (item.subtitle?.toLowerCase().includes(q) ?? false)
     );
 
-    const pageItems: PaletteItem[] = NAV_ITEMS.filter(
-      (p) => !q || p.label.toLowerCase().includes(q)
-    ).map((page) => ({
-      id: `page-${page.href}`,
-      group: 'Pages',
-      title: page.label,
-      subtitle: page.href,
-      icon: <Compass className="h-4 w-4 text-ink-subtle" />,
-      onSelect: () => go(page.href),
-    }));
+    const allPages = [
+      ...NAV_ITEMS,
+      { label: 'Security & Trust', href: '/security' },
+      { label: 'Privacy Policy', href: '/legal/privacy' },
+      { label: 'Terms of Service', href: '/legal/terms' },
+    ];
+
+    const pageItems: PaletteItem[] = allPages
+      .filter((p) => !q || p.label.toLowerCase().includes(q))
+      .map((page) => ({
+        id: `page-${page.href}`,
+        group: 'Pages',
+        title: page.label,
+        subtitle: page.href,
+        icon: <Compass className="h-4 w-4 text-ink-subtle" />,
+        onSelect: () => go(page.href),
+      }));
 
     const articleItems: PaletteItem[] = BLOG_POSTS.filter(
       (post) =>

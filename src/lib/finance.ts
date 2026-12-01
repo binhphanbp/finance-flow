@@ -2,16 +2,24 @@ export type CurrencyCode = 'USD' | 'VND';
 
 export const USD_TO_VND_RATE = 25450;
 
-export function convertUsd(amountUsd: number, currency: CurrencyCode): number {
-  return currency === 'VND' ? amountUsd * USD_TO_VND_RATE : amountUsd;
+export function convertUsd(
+  amountUsd: number,
+  currency: CurrencyCode,
+  usdToVndRate: number = USD_TO_VND_RATE
+): number {
+  return currency === 'VND' ? amountUsd * usdToVndRate : amountUsd;
 }
 
 export function formatMoney(
   amountUsd: number,
   currency: CurrencyCode = 'USD',
-  options?: { compact?: boolean; decimals?: number }
+  options?: { compact?: boolean; decimals?: number; usdToVndRate?: number }
 ): string {
-  const converted = convertUsd(amountUsd, currency);
+  const converted = convertUsd(
+    amountUsd,
+    currency,
+    options?.usdToVndRate ?? USD_TO_VND_RATE
+  );
   const compact = options?.compact ?? false;
 
   if (currency === 'VND') {
@@ -349,4 +357,121 @@ export function generateFallbackChartSeries(
   }
 
   return series;
+}
+
+export function calculateRangePosition(
+  price: number,
+  low: number,
+  high: number
+): number {
+  if (!Number.isFinite(price) || !Number.isFinite(low) || !Number.isFinite(high)) {
+    return 50;
+  }
+  const span = high - low;
+  if (span <= 0) return 50;
+  return Math.min(100, Math.max(0, ((price - low) / span) * 100));
+}
+
+export type AlertCondition = 'above' | 'below';
+
+export function evaluatePriceAlert(
+  currentPrice: number,
+  condition: AlertCondition,
+  targetPrice: number
+): boolean {
+  if (!Number.isFinite(currentPrice) || !Number.isFinite(targetPrice) || targetPrice <= 0) {
+    return false;
+  }
+  return condition === 'above'
+    ? currentPrice >= targetPrice
+    : currentPrice <= targetPrice;
+}
+
+function escapeCsvCell(value: string | number): string {
+  const raw = String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\n\r]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+export interface CsvTransactionRow {
+  timestamp: string;
+  side: 'buy' | 'sell';
+  symbol: string;
+  name: string;
+  quantity: number;
+  priceUsd: number;
+  grossUsd: number;
+  feeUsd: number;
+}
+
+/**
+ * Generates an RFC-4180 compliant portfolio summary & trade ledger CSV
+ * suitable for spreadsheet analysis and tax reporting.
+ */
+export function generatePortfolioCsv(
+  portfolio: PortfolioSummary,
+  transactions: CsvTransactionRow[]
+): string {
+  const lines: string[] = [];
+
+  lines.push('SECTION,ASSET,SYMBOL,QUANTITY,AVG_COST_USD,CURRENT_PRICE_USD,MARKET_VALUE_USD,UNREALIZED_PNL_USD,ALLOCATION_PCT');
+  for (const pos of portfolio.valuations) {
+    lines.push(
+      [
+        'HOLDING',
+        pos.name,
+        pos.symbol,
+        pos.quantity.toFixed(6),
+        pos.avgBuyPriceUsd.toFixed(4),
+        pos.currentPriceUsd.toFixed(4),
+        pos.marketValueUsd.toFixed(2),
+        pos.unrealizedPnlUsd.toFixed(2),
+        pos.allocationPercent.toFixed(2),
+      ]
+        .map(escapeCsvCell)
+        .join(',')
+    );
+  }
+  lines.push(
+    [
+      'CASH',
+      'Paper USD Cash',
+      'USD',
+      portfolio.cashUsd.toFixed(2),
+      '1.0000',
+      '1.0000',
+      portfolio.cashUsd.toFixed(2),
+      '0.00',
+      (portfolio.totalEquityUsd > 0
+        ? (portfolio.cashUsd / portfolio.totalEquityUsd) * 100
+        : 100
+      ).toFixed(2),
+    ]
+      .map(escapeCsvCell)
+      .join(',')
+  );
+
+  lines.push('');
+  lines.push('TIMESTAMP_UTC,SIDE,ASSET,SYMBOL,QUANTITY,EXECUTION_PRICE_USD,GROSS_USD,FEE_USD');
+  for (const tx of transactions) {
+    lines.push(
+      [
+        tx.timestamp,
+        tx.side.toUpperCase(),
+        tx.name,
+        tx.symbol,
+        tx.quantity.toFixed(6),
+        tx.priceUsd.toFixed(4),
+        tx.grossUsd.toFixed(2),
+        tx.feeUsd.toFixed(4),
+      ]
+        .map(escapeCsvCell)
+        .join(',')
+    );
+  }
+
+  return lines.join('\r\n');
 }

@@ -1,5 +1,6 @@
 import { TOKENS, getStaticTokenById, type TokenItem } from '@/data/tokens';
 import {
+  USD_TO_VND_RATE,
   formatChartLabel,
   generateFallbackChartSeries,
   type ChartPoint,
@@ -7,11 +8,32 @@ import {
 } from '@/lib/finance';
 
 export type MarketSource = 'coingecko' | 'binance' | 'snapshot';
+export type ChartSource = 'coingecko' | 'binance' | 'simulated';
 
 export interface MarketSnapshot {
   tokens: TokenItem[];
   source: MarketSource;
+  usdToVndRate: number;
   updatedAt: string;
+}
+
+async function fetchLiveUsdVndRate(): Promise<number> {
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+      next: { revalidate: 21600 },
+      signal: AbortSignal.timeout(3000),
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return USD_TO_VND_RATE;
+    const json = (await res.json()) as { rates?: { VND?: number } };
+    const rate = json.rates?.VND;
+    if (typeof rate === 'number' && Number.isFinite(rate) && rate >= 20000 && rate <= 35000) {
+      return Math.round(rate);
+    }
+    return USD_TO_VND_RATE;
+  } catch {
+    return USD_TO_VND_RATE;
+  }
 }
 
 interface CoinGeckoMarketRow {
@@ -142,11 +164,16 @@ async function fetchFromBinance(): Promise<TokenItem[] | null> {
 }
 
 export async function getLiveMarketSnapshot(): Promise<MarketSnapshot> {
-  const fromGecko = await fetchFromCoinGecko();
+  const [fromGecko, usdToVndRate] = await Promise.all([
+    fetchFromCoinGecko(),
+    fetchLiveUsdVndRate(),
+  ]);
+
   if (fromGecko) {
     return {
       tokens: fromGecko,
       source: 'coingecko',
+      usdToVndRate,
       updatedAt: new Date().toISOString(),
     };
   }
@@ -156,6 +183,7 @@ export async function getLiveMarketSnapshot(): Promise<MarketSnapshot> {
     return {
       tokens: fromBinance,
       source: 'binance',
+      usdToVndRate,
       updatedAt: new Date().toISOString(),
     };
   }
@@ -163,6 +191,7 @@ export async function getLiveMarketSnapshot(): Promise<MarketSnapshot> {
   return {
     tokens: TOKENS,
     source: 'snapshot',
+    usdToVndRate,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -177,12 +206,57 @@ export async function getLiveTokenById(id: string): Promise<{
   return { token, source: snapshot.source, updatedAt: snapshot.updatedAt };
 }
 
+async function fetchBinanceKlines(
+  binanceSymbol: string,
+  timeframe: ChartTimeframe
+): Promise<ChartPoint[] | null> {
+  const config: Record<ChartTimeframe, { interval: string; limit: number }> = {
+    '1': { interval: '1h', limit: 24 },
+    '7': { interval: '4h', limit: 42 },
+    '30': { interval: '1d', limit: 30 },
+    '365': { interval: '1w', limit: 52 },
+  };
+  const { interval, limit } = config[timeframe];
+  const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(
+    binanceSymbol.toUpperCase()
+  )}&interval=${interval}&limit=${limit}`;
+
+  try {
+    const res = await fetch(url, {
+      next: { revalidate: 180 },
+      signal: AbortSignal.timeout(3500),
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) return null;
+    const rows = (await res.json()) as unknown[][];
+    if (!Array.isArray(rows) || rows.length < 4) return null;
+
+    const points: ChartPoint[] = [];
+    for (const row of rows) {
+      const closeTime = Number(row[6] ?? row[0]);
+      const closePrice = Number(row[4]);
+      if (!Number.isFinite(closeTime) || !Number.isFinite(closePrice) || closePrice <= 0) {
+        continue;
+      }
+      points.push({
+        timestamp: closeTime,
+        label: formatChartLabel(closeTime, timeframe),
+        price: Number(closePrice.toFixed(closePrice < 1 ? 5 : 2)),
+      });
+    }
+
+    return points.length >= 4 ? points : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getTokenChartSeries(
   tokenId: string,
   timeframe: ChartTimeframe
 ): Promise<{
   points: ChartPoint[];
-  source: 'coingecko' | 'simulated';
+  source: ChartSource;
 }> {
   const staticToken = getStaticTokenById(tokenId);
   if (!staticToken) {
@@ -196,7 +270,7 @@ export async function getTokenChartSeries(
   try {
     const res = await fetch(url, {
       next: { revalidate: 300 },
-      signal: AbortSignal.timeout(4500),
+      signal: AbortSignal.timeout(4000),
       headers: { Accept: 'application/json' },
     });
 
@@ -230,7 +304,14 @@ export async function getTokenChartSeries(
       }
     }
   } catch {
-    // Graceful fallback below
+    // Cascade to Tier-2 Binance Klines
+  }
+
+  if (staticToken.binanceSymbol) {
+    const klines = await fetchBinanceKlines(staticToken.binanceSymbol, timeframe);
+    if (klines) {
+      return { points: klines, source: 'binance' };
+    }
   }
 
   const liveSnapshot = await getLiveTokenById(tokenId);

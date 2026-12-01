@@ -6,13 +6,16 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  Bell,
   CheckCircle2,
+  Download,
   RotateCcw,
   Star,
+  Trash2,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
-import { calculateTradeSummary } from '@/lib/finance';
+import { calculateTradeSummary, generatePortfolioCsv } from '@/lib/finance';
 import { useMarketPortfolio } from '@/components/providers/market-portfolio-provider';
 import { TokenAvatar } from '@/components/tokens/tokens-table';
 import { AssetPicker } from '@/components/portfolio/asset-picker';
@@ -29,6 +32,8 @@ export function PortfolioDashboard() {
     portfolio,
     transactions,
     watchlist,
+    alerts,
+    removePriceAlert,
     executeTrade,
     resetDemoPortfolio,
     getTokenById,
@@ -123,6 +128,24 @@ export function PortfolioDashboard() {
     });
   };
 
+  const handleExportCsv = () => {
+    const csv = generatePortfolioCsv(portfolio, transactions);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    anchor.href = url;
+    anchor.download = `financeflow-portfolio-${dateStamp}.csv`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+    setFeedback({
+      type: 'success',
+      message: `Exported portfolio holdings & ${transactions.length} ledger rows to CSV.`,
+    });
+  };
+
   const pnlPositive = portfolio.unrealizedPnlUsd >= 0;
 
   return (
@@ -139,7 +162,7 @@ export function PortfolioDashboard() {
             </p>
           </div>
 
-          <div className="flex w-full shrink-0 items-center justify-between gap-3 md:w-auto md:justify-end">
+          <div className="flex w-full shrink-0 flex-wrap items-center justify-between gap-2.5 md:w-auto md:justify-end">
             <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
               <span
                 className={cn(
@@ -150,20 +173,31 @@ export function PortfolioDashboard() {
               {wsConnected ? 'Live stream' : 'Synced feed'}
             </span>
 
-            <button
-              type="button"
-              onClick={() => {
-                resetDemoPortfolio();
-                setFeedback({
-                  type: 'success',
-                  message: 'Demo portfolio reset to starter $10,000 allocation.',
-                });
-              }}
-              className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-surface px-4 text-xs font-bold uppercase tracking-widest text-white transition-colors hover:border-brand hover:bg-brand sm:h-11 sm:px-5 cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-              Reset $10K
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-surface px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-brand hover:bg-brand sm:h-11 sm:px-5 cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5 shrink-0" />
+                Export CSV
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  resetDemoPortfolio();
+                  setFeedback({
+                    type: 'success',
+                    message: 'Demo portfolio reset to starter $10,000 allocation.',
+                  });
+                }}
+                className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/15 bg-surface px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:border-brand hover:bg-brand sm:h-11 sm:px-5 cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+                Reset $10K
+              </button>
+            </div>
           </div>
         </div>
 
@@ -719,6 +753,61 @@ export function PortfolioDashboard() {
                   </Link>
                 );
               })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Active Price Alerts (rendered when user creates alerts on token detail pages) */}
+        {alerts.length > 0 ? (
+          <div className="mt-8 ff-card p-6 md:p-8">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="flex items-center gap-2 text-xl font-bold text-white">
+                <Bell className="h-5 w-5 text-blue-300" />
+                Price Alerts
+              </h2>
+              <span className="text-xs font-bold uppercase tracking-wider text-ink-subtle">
+                {alerts.length} Active
+              </span>
+            </div>
+
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {alerts.map((alert) => (
+                <div
+                  key={alert.id}
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-white/8 bg-canvas/65 px-4 py-3.5 text-xs"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/tokens/${alert.tokenId}`}
+                      className="font-bold text-white hover:text-blue-300"
+                    >
+                      {alert.symbol}{' '}
+                      <span className="font-normal text-ink-muted">
+                        {alert.condition}
+                      </span>{' '}
+                      <span className="tabular-nums">
+                        {formatPrice(alert.targetPriceUsd)}
+                      </span>
+                    </Link>
+                    <p
+                      className={cn(
+                        'mt-1 text-[11px] font-semibold uppercase tracking-wider',
+                        alert.triggeredAt ? 'text-emerald-400' : 'text-blue-300'
+                      )}
+                    >
+                      {alert.triggeredAt ? 'Triggered' : 'Monitoring live feed'}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removePriceAlert(alert.id)}
+                    aria-label={`Remove ${alert.symbol} price alert`}
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-rose-300 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         ) : null}

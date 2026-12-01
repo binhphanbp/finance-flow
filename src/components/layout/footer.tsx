@@ -137,28 +137,45 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom bar — clean copyright & subtle utility links */}
-        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/25 pt-7 text-center sm:flex-row sm:pr-16 lg:mt-28">
-          <p className="text-[15px] text-ink-muted">
-            © {new Date().getFullYear()} FinanceFlow, Inc. All rights reserved.
-          </p>
-          <div className="flex items-center gap-6 text-[13px] uppercase tracking-[0.08em] text-ink-subtle">
-            <Link href="/tokens" className="transition-colors hover:text-white">
-              Markets
-            </Link>
-            <Link
-              href="/portfolio"
-              className="transition-colors hover:text-white"
-            >
-              Sandbox
-            </Link>
-            <Link
-              href="/contact"
-              className="transition-colors hover:text-white"
-            >
-              Support
-            </Link>
+        {/* Bottom bar — copyright, legal/compliance links & transparent sandbox disclosure */}
+        <div className="mt-16 border-t border-white/20 pt-7 lg:mt-24">
+          <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:pr-16">
+            <p className="text-[14px] text-ink-muted sm:text-[15px]">
+              © {new Date().getFullYear()} FinanceFlow, Inc. All rights reserved.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[12px] font-medium uppercase tracking-[0.08em] text-ink-subtle sm:text-[13px]">
+              <Link href="/security" className="transition-colors hover:text-white">
+                Security
+              </Link>
+              <Link
+                href="/legal/privacy"
+                className="transition-colors hover:text-white"
+              >
+                Privacy
+              </Link>
+              <Link
+                href="/legal/terms"
+                className="transition-colors hover:text-white"
+              >
+                Terms
+              </Link>
+              <a
+                href="https://github.com/binhphanbp/finance-flow"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                GitHub
+              </a>
+            </div>
           </div>
+
+          <p className="mt-5 max-w-3xl text-center text-[12px] leading-relaxed text-ink-subtle/80 sm:text-left">
+            Market prices stream from public CoinGecko &amp; Binance endpoints.
+            The $10,000 paper-trading portfolio and staking calculator operate
+            with simulated balances for analytical and educational workflows
+            only—not financial advice.
+          </p>
         </div>
       </div>
 

@@ -10,11 +10,15 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { Bell, X } from 'lucide-react';
 import { TOKENS, type TokenItem } from '@/data/tokens';
 import {
+  USD_TO_VND_RATE,
   calculatePortfolioMetrics,
   calculateTradeSummary,
+  evaluatePriceAlert,
   formatMoney,
+  type AlertCondition,
   type CurrencyCode,
   type PortfolioHolding,
   type PortfolioSummary,
@@ -23,6 +27,16 @@ import type { MarketSource } from '@/lib/market-service';
 
 const PORTFOLIO_STORAGE_KEY = 'ff_portfolio_v1';
 const PREFS_STORAGE_KEY = 'ff_prefs_v1';
+
+export interface PriceAlert {
+  id: string;
+  tokenId: string;
+  symbol: string;
+  condition: AlertCondition;
+  targetPriceUsd: number;
+  createdAt: string;
+  triggeredAt?: string;
+}
 
 export interface TradeTransaction {
   id: string;
@@ -42,6 +56,7 @@ interface PersistedPortfolio {
   holdings: PortfolioHolding[];
   transactions: TradeTransaction[];
   watchlist: string[];
+  alerts: PriceAlert[];
 }
 
 function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
@@ -128,6 +143,7 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
     holdings,
     transactions,
     watchlist: ['bitcoin', 'ethereum', 'solana', 'chainlink'],
+    alerts: [],
   };
 }
 
@@ -143,12 +159,19 @@ interface ExecuteTradeResult {
   transaction?: TradeTransaction;
 }
 
+interface AddAlertInput {
+  tokenId: string;
+  condition: AlertCondition;
+  targetPriceUsd: number;
+}
+
 interface MarketPortfolioContextValue {
   tokens: TokenItem[];
   source: MarketSource;
   wsConnected: boolean;
   priceFlash: Record<string, 'up' | 'down' | undefined>;
   currency: CurrencyCode;
+  usdToVndRate: number;
   setCurrency: (code: CurrencyCode) => void;
   toggleCurrency: () => void;
   formatPrice: (
@@ -158,8 +181,11 @@ interface MarketPortfolioContextValue {
   portfolio: PortfolioSummary;
   transactions: TradeTransaction[];
   watchlist: string[];
+  alerts: PriceAlert[];
   isWatchlisted: (tokenId: string) => boolean;
   toggleWatchlist: (tokenId: string) => void;
+  addPriceAlert: (input: AddAlertInput) => { ok: boolean; error?: string };
+  removePriceAlert: (alertId: string) => void;
   executeTrade: (input: ExecuteTradeInput) => ExecuteTradeResult;
   resetDemoPortfolio: () => void;
   getTokenById: (tokenId: string) => TokenItem | undefined;
@@ -206,6 +232,8 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     Record<string, 'up' | 'down' | undefined>
   >({});
   const [currency, setCurrencyState] = useState<CurrencyCode>('USD');
+  const [usdToVndRate, setUsdToVndRate] = useState<number>(USD_TO_VND_RATE);
+  const [triggeredToast, setTriggeredToast] = useState<PriceAlert | null>(null);
   const [state, setState] = useState<PersistedPortfolio>(() =>
     createInitialPortfolio(TOKENS)
   );
@@ -216,6 +244,33 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   const pendingTicksRef = useRef<
     Map<string, { price: number; change24h?: number }>
   >(new Map());
+
+  const checkAlertsAgainstPrices = useCallback((nextTokens: TokenItem[]) => {
+    const priceById = new Map(nextTokens.map((t) => [t.id, t.price]));
+    setState((prev) => {
+      if (!prev.alerts.length) return prev;
+      let newlyTriggered: PriceAlert | null = null;
+      const nextAlerts = prev.alerts.map((alert) => {
+        if (alert.triggeredAt) return alert;
+        const livePrice = priceById.get(alert.tokenId);
+        if (
+          typeof livePrice === 'number' &&
+          evaluatePriceAlert(livePrice, alert.condition, alert.targetPriceUsd)
+        ) {
+          const updated: PriceAlert = {
+            ...alert,
+            triggeredAt: new Date().toISOString(),
+          };
+          newlyTriggered = updated;
+          return updated;
+        }
+        return alert;
+      });
+      if (!newlyTriggered) return prev;
+      setTriggeredToast(newlyTriggered);
+      return { ...prev, alerts: nextAlerts };
+    });
+  }, []);
 
   // Hydrate persisted user preferences & paper-trading portfolio asynchronously to avoid sync effect setState
   useEffect(() => {
@@ -235,7 +290,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
           PORTFOLIO_STORAGE_KEY
         );
         if (savedPortfolio) {
-          const parsed = JSON.parse(savedPortfolio) as PersistedPortfolio;
+          const parsed = JSON.parse(savedPortfolio) as Partial<PersistedPortfolio>;
           if (
             typeof parsed.cashUsd === 'number' &&
             Array.isArray(parsed.holdings) &&
@@ -243,7 +298,13 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             Array.isArray(parsed.watchlist)
           ) {
             hasSavedPortfolioRef.current = true;
-            setState(parsed);
+            setState({
+              cashUsd: parsed.cashUsd,
+              holdings: parsed.holdings,
+              transactions: parsed.transactions,
+              watchlist: parsed.watchlist,
+              alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
+            });
           }
         }
       } catch {
@@ -306,10 +367,19 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
         const data = (await res.json()) as {
           tokens?: TokenItem[];
           source?: MarketSource;
+          usdToVndRate?: number;
         };
         if (active && Array.isArray(data.tokens) && data.tokens.length > 0) {
           setTokens(data.tokens);
           if (data.source) setSource(data.source);
+          if (
+            typeof data.usdToVndRate === 'number' &&
+            data.usdToVndRate >= 20000 &&
+            data.usdToVndRate <= 35000
+          ) {
+            setUsdToVndRate(data.usdToVndRate);
+          }
+          checkAlertsAgainstPrices(data.tokens);
           if (!hasSavedPortfolioRef.current && !liveSeededRef.current) {
             liveSeededRef.current = true;
             setState(createInitialPortfolio(data.tokens));
@@ -326,7 +396,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       controller.abort();
       window.clearInterval(poll);
     };
-  }, []);
+  }, [checkAlertsAgainstPrices]);
 
   // Live Binance WebSocket ticker stream (throttled flush every 1.6s to avoid render thrashing)
   useEffect(() => {
@@ -388,8 +458,8 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
 
       const flashes: Record<string, 'up' | 'down' | undefined> = {};
 
-      setTokens((prev) =>
-        prev.map((token) => {
+      setTokens((prev) => {
+        const updated = prev.map((token) => {
           if (!token.binanceSymbol) return token;
           const tick = batch.get(token.binanceSymbol);
           if (!tick || tick.price === token.price) return token;
@@ -401,8 +471,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
             change24h: tick.change24h ?? token.change24h,
             marketCap: Math.round(tick.price * token.circulatingSupply),
           };
-        })
-      );
+        });
+        checkAlertsAgainstPrices(updated);
+        return updated;
+      });
 
       if (Object.keys(flashes).length > 0) {
         setPriceFlash(flashes);
@@ -417,7 +489,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
         socket.close();
       }
     };
-  }, []);
+  }, [checkAlertsAgainstPrices]);
 
   const livePrices = useMemo(() => {
     const map: Record<string, number> = {};
@@ -566,10 +638,50 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     setState(createInitialPortfolio(tokens));
   }, [tokens]);
 
+  const addPriceAlert = useCallback(
+    ({ tokenId, condition, targetPriceUsd }: AddAlertInput) => {
+      const token = tokens.find((t) => t.id === tokenId);
+      if (!token) return { ok: false, error: 'Asset not found.' };
+      if (!Number.isFinite(targetPriceUsd) || targetPriceUsd <= 0) {
+        return { ok: false, error: 'Enter a valid target price greater than $0.' };
+      }
+
+      const alreadyMet = evaluatePriceAlert(token.price, condition, targetPriceUsd);
+      const alert: PriceAlert = {
+        id: `alert-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        tokenId: token.id,
+        symbol: token.symbol,
+        condition,
+        targetPriceUsd,
+        createdAt: new Date().toISOString(),
+        triggeredAt: alreadyMet ? new Date().toISOString() : undefined,
+      };
+
+      setState((prev) => ({
+        ...prev,
+        alerts: [alert, ...prev.alerts].slice(0, 20),
+      }));
+
+      if (alreadyMet) {
+        setTriggeredToast(alert);
+      }
+
+      return { ok: true };
+    },
+    [tokens]
+  );
+
+  const removePriceAlert = useCallback((alertId: string) => {
+    setState((prev) => ({
+      ...prev,
+      alerts: prev.alerts.filter((a) => a.id !== alertId),
+    }));
+  }, []);
+
   const formatPrice = useCallback(
     (usdAmount: number, options?: { compact?: boolean; decimals?: number }) =>
-      formatMoney(usdAmount, currency, options),
-    [currency]
+      formatMoney(usdAmount, currency, { ...options, usdToVndRate }),
+    [currency, usdToVndRate]
   );
 
   const value = useMemo<MarketPortfolioContextValue>(
@@ -579,14 +691,18 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       wsConnected,
       priceFlash,
       currency,
+      usdToVndRate,
       setCurrency,
       toggleCurrency,
       formatPrice,
       portfolio,
       transactions: state.transactions,
       watchlist: state.watchlist,
+      alerts: state.alerts,
       isWatchlisted,
       toggleWatchlist,
+      addPriceAlert,
+      removePriceAlert,
       executeTrade,
       resetDemoPortfolio,
       getTokenById,
@@ -597,14 +713,18 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
       wsConnected,
       priceFlash,
       currency,
+      usdToVndRate,
       setCurrency,
       toggleCurrency,
       formatPrice,
       portfolio,
       state.transactions,
       state.watchlist,
+      state.alerts,
       isWatchlisted,
       toggleWatchlist,
+      addPriceAlert,
+      removePriceAlert,
       executeTrade,
       resetDemoPortfolio,
       getTokenById,
@@ -614,6 +734,36 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   return (
     <MarketPortfolioContext.Provider value={value}>
       {children}
+
+      {/* Live WebSocket Price Alert Toast */}
+      {triggeredToast ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-4 z-40 flex max-w-sm items-start gap-3 rounded-2xl border border-brand/60 bg-[#030b33]/95 p-4 text-xs shadow-2xl backdrop-blur-md md:bottom-6 md:left-6"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/25 text-blue-300">
+            <Bell className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-bold uppercase tracking-wider text-blue-300">
+              Price Alert Triggered
+            </p>
+            <p className="tabular-nums mt-1 text-sm font-semibold text-white">
+              {triggeredToast.symbol} crossed {triggeredToast.condition}{' '}
+              {formatPrice(triggeredToast.targetPriceUsd)}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTriggeredToast(null)}
+            aria-label="Dismiss price alert"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
     </MarketPortfolioContext.Provider>
   );
 }

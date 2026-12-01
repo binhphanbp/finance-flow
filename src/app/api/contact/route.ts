@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { contactSchema } from '@/lib/schemas';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { dispatchNotification } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -34,10 +35,23 @@ export async function POST(request: Request) {
       );
     }
 
+    const delivery = await dispatchNotification({
+      channel: 'contact',
+      subject: parsed.data.subject,
+      fields: {
+        Name: parsed.data.fullname,
+        Email: parsed.data.email,
+        Company: parsed.data.company ?? '',
+        Subject: parsed.data.subject,
+        Message: parsed.data.message,
+      },
+    });
+
     return NextResponse.json(
       {
         ok: true,
         message: 'Thank you for reaching out! Our team will respond within 24 hours.',
+        delivery: delivery.provider,
         receivedAt: new Date().toISOString(),
       },
       { status: 200 }

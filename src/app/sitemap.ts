@@ -12,6 +12,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/pricing',
     '/blog',
     '/contact',
+    '/security',
+    '/legal/privacy',
+    '/legal/terms',
   ].map((route) => ({
     url: `${SITE_CONFIG.url}${route}`,
     lastModified: new Date(),

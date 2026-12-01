@@ -54,6 +54,8 @@ function Sparkline({ data, positive }: { data: number[]; positive: boolean }) {
 }
 
 export function TokenAvatar({ token }: { token: TokenItem }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
   if (token.icon) {
     return (
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-elevated">
@@ -63,6 +65,21 @@ export function TokenAvatar({ token }: { token: TokenItem }) {
           width={40}
           height={40}
           className="h-10 w-10"
+        />
+      </div>
+    );
+  }
+
+  if (token.imageUrl && failedSrc !== token.imageUrl) {
+    return (
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-elevated p-1.5 ring-1 ring-white/10">
+        <Image
+          src={token.imageUrl}
+          alt={token.name}
+          width={32}
+          height={32}
+          onError={() => setFailedSrc(token.imageUrl ?? null)}
+          className="h-full w-full rounded-full object-contain"
         />
       </div>
     );

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { newsletterSchema } from '@/lib/schemas';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { dispatchNotification } from '@/lib/notifications';
 
 export async function POST(request: Request) {
   const forwarded = request.headers.get('x-forwarded-for');
@@ -31,10 +32,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const delivery = await dispatchNotification({
+      channel: 'newsletter',
+      subject: 'New Weekly Newsletter Subscriber',
+      fields: {
+        Email: parsed.data.email,
+      },
+    });
+
     return NextResponse.json(
       {
         ok: true,
         email: parsed.data.email,
+        delivery: delivery.provider,
         message: 'Subscribed to the FinanceFlow weekly crypto newsletter.',
       },
       { status: 200 }

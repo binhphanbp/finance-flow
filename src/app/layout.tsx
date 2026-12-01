@@ -58,16 +58,45 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const organizationJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_CONFIG.name,
+    url: SITE_CONFIG.url,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web, iOS, Android',
+    description: SITE_CONFIG.description,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
+
   return (
     <html lang="en" className={dmSans.variable}>
       <body className="min-h-screen bg-canvas text-ink antialiased selection:bg-brand selection:text-white">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[60] focus:rounded-full focus:bg-brand focus:px-5 focus:py-3 focus:text-xs focus:font-bold focus:uppercase focus:tracking-widest focus:text-white focus:shadow-xl"
+        >
+          Skip to main content
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
         <MotionProvider>
           <MarketPortfolioProvider>
             <DownloadModalProvider>
               <CommandPaletteProvider>
                 <ScrollProgress />
                 <Header />
-                <main className="relative overflow-x-clip">{children}</main>
+                <main id="main-content" className="relative overflow-x-clip">
+                  {children}
+                </main>
                 <Footer />
               </CommandPaletteProvider>
             </DownloadModalProvider>

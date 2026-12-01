@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { CONTACT_EMAILS } from '@/data/site';
+import { FAQ_ITEMS } from '@/data/content';
 import { ContactForm } from '@/components/contact/contact-form';
 import { FaqAccordion } from '@/components/contact/faq-accordion';
 import { Reveal } from '@/components/ui/motion';
@@ -13,8 +14,27 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
+  const faqJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: FAQ_ITEMS.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+
   return (
     <div className="pt-[110px] md:pt-[156px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       {/* Form + Direct Channels */}
       <section className="relative overflow-x-clip pb-16 md:pb-20">
         <div

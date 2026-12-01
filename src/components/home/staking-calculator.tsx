@@ -27,7 +27,7 @@ const DURATIONS = [
 const PRESET_AMOUNTS = [1000, 5000, 10000, 50000] as const;
 
 export function StakingCalculatorSection() {
-  const { currency, formatPrice } = useMarketPortfolio();
+  const { currency, usdToVndRate, formatPrice } = useMarketPortfolio();
 
   const [selectedId, setSelectedId] = useState<string>(
     STAKING_ASSETS[1]?.id ?? STAKING_ASSETS[0].id
@@ -55,11 +55,11 @@ export function StakingCalculatorSection() {
     () =>
       projection.schedule.map((pt) => ({
         label: pt.label,
-        total: Number(convertUsd(pt.total, currency).toFixed(2)),
+        total: Number(convertUsd(pt.total, currency, usdToVndRate).toFixed(2)),
         totalUsd: pt.total,
         earnedUsd: pt.earned,
       })),
-    [projection.schedule, currency]
+    [projection.schedule, currency, usdToVndRate]
   );
 
   return (

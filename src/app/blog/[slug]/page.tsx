@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, Clock } from 'lucide-react';
 import { BLOG_POSTS, getPostBySlug } from '@/data/posts';
+import { SITE_CONFIG } from '@/data/site';
 import { ShareBar } from '@/components/blog/share-bar';
 import { NewsletterSection } from '@/components/shared/newsletter-section';
 import { PostCard } from '@/components/shared/post-card';
@@ -47,8 +48,33 @@ export default async function BlogDetailPage({ params }: Props) {
 
   const relatedPosts = BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
 
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: post.title,
+    description: post.excerpt,
+    image: `${SITE_CONFIG.url}${post.coverImage}`,
+    datePublished: post.publishedAt,
+    author: {
+      '@type': 'Person',
+      name: post.author.name,
+      jobTitle: post.author.role,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_CONFIG.name,
+      url: SITE_CONFIG.url,
+    },
+  };
+
   return (
     <div className="pt-[124px] md:pt-[156px]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
       <article className="pb-20 md:pb-28">
         <div className="ff-container">
           {/* Header Meta */}

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { POST as postContact } from '@/app/api/contact/route';
 import { POST as postNewsletter } from '@/app/api/newsletter/route';
+import { GET as getHealth } from '@/app/api/health/route';
 import { GET as getMarket } from '@/app/api/market/route';
 import { GET as getTokenChart } from '@/app/api/market/[id]/chart/route';
 import { resetRateLimits } from '@/lib/rate-limit';
@@ -104,16 +105,28 @@ describe('API Route Handlers', () => {
     expect(clampedData.points.length).toBeGreaterThan(10);
   });
 
-  it('GET /api/market returns full tracked asset catalog with valid prices', async () => {
+  it('GET /api/market returns full tracked asset catalog with valid prices and live FX rate', async () => {
     const res = await getMarket();
     expect(res.status).toBe(200);
     const json = (await res.json()) as {
       source: string;
+      usdToVndRate: number;
       tokens: { id: string; symbol: string; price: number }[];
     };
     expect(Array.isArray(json.tokens)).toBe(true);
     expect(json.tokens.length).toBe(18);
+    expect(json.usdToVndRate).toBeGreaterThanOrEqual(20000);
+    expect(json.usdToVndRate).toBeLessThanOrEqual(35000);
     expect(json.tokens.every((t) => Number.isFinite(t.price) && t.price > 0)).toBe(true);
+  });
+
+  it('GET /api/health returns healthy service status with no-store cache policy', async () => {
+    const res = await getHealth();
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('no-store');
+    const json = (await res.json()) as { status: string; service: string };
+    expect(json.status).toBe('ok');
+    expect(json.service).toBe('finance-flow');
   });
 
   it('POST /api/contact handles malformed JSON gracefully and POST /api/newsletter enforces rate limit', async () => {

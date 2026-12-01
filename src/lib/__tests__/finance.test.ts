@@ -2,11 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   USD_TO_VND_RATE,
   calculatePortfolioMetrics,
+  calculateRangePosition,
   calculateStakingProjection,
   calculateTradeSummary,
   convertUsd,
+  evaluatePriceAlert,
   formatMoney,
   generateFallbackChartSeries,
+  generatePortfolioCsv,
 } from '@/lib/finance';
 
 describe('Currency conversion & formatting', () => {
@@ -128,5 +131,58 @@ describe('Fallback chart series generator', () => {
     expect(s1.length).toBeGreaterThan(20);
     expect(s1[s1.length - 1].price).toBe(95000);
     expect(s1.map((p) => p.price)).toEqual(s2.map((p) => p.price));
+  });
+});
+
+describe('24H Range Position & Price Alert Evaluation', () => {
+  it('computes clamped 24h range percentage cleanly', () => {
+    expect(calculateRangePosition(150, 100, 200)).toBe(50);
+    expect(calculateRangePosition(250, 100, 200)).toBe(100);
+    expect(calculateRangePosition(50, 100, 200)).toBe(0);
+    expect(calculateRangePosition(100, 100, 100)).toBe(50);
+  });
+
+  it('evaluates above/below price alerts accurately', () => {
+    expect(evaluatePriceAlert(70000, 'above', 69000)).toBe(true);
+    expect(evaluatePriceAlert(68000, 'above', 69000)).toBe(false);
+    expect(evaluatePriceAlert(64000, 'below', 65000)).toBe(true);
+    expect(evaluatePriceAlert(66000, 'below', 65000)).toBe(false);
+    expect(evaluatePriceAlert(66000, 'below', 0)).toBe(false);
+  });
+});
+
+describe('Portfolio CSV export generator', () => {
+  it('generates RFC-4180 CSV with holdings, cash, ledger rows, and formula-injection neutralization', () => {
+    const summary = calculatePortfolioMetrics(
+      [
+        {
+          tokenId: 'bitcoin',
+          symbol: 'BTC',
+          name: '=CMD()Bitcoin',
+          quantity: 0.25,
+          avgBuyPriceUsd: 60000,
+        },
+      ],
+      4000,
+      { bitcoin: 68000 }
+    );
+    const csv = generatePortfolioCsv(summary, [
+      {
+        timestamp: '2026-05-14T08:45:00.000Z',
+        side: 'buy',
+        symbol: 'BTC',
+        name: 'Bitcoin',
+        quantity: 0.25,
+        priceUsd: 60000,
+        grossUsd: 15000,
+        feeUsd: 15,
+      },
+    ]);
+
+    expect(csv).toContain('SECTION,ASSET,SYMBOL');
+    expect(csv).toContain("HOLDING,'=CMD()Bitcoin,BTC");
+    expect(csv).toContain('CASH,Paper USD Cash,USD,4000.00');
+    expect(csv).toContain('TIMESTAMP_UTC,SIDE,ASSET,SYMBOL');
+    expect(csv).toContain('2026-05-14T08:45:00.000Z,BUY,Bitcoin,BTC');
   });
 });

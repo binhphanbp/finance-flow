@@ -13,17 +13,22 @@ import {
 } from 'recharts';
 import {
   ArrowLeft,
+  Bell,
   CheckCircle2,
   ExternalLink,
   Loader2,
   Star,
+  Trash2,
   TrendingDown,
   TrendingUp,
 } from 'lucide-react';
 import type { TokenItem } from '@/data/tokens';
+import type { ChartSource } from '@/lib/market-service';
 import {
+  calculateRangePosition,
   calculateTradeSummary,
   convertUsd,
+  type AlertCondition,
   type ChartPoint,
   type ChartTimeframe,
 } from '@/lib/finance';
@@ -41,7 +46,7 @@ const TIMEFRAMES: { label: string; value: ChartTimeframe }[] = [
 interface TokenDetailClientProps {
   initialToken: TokenItem;
   initialPoints: ChartPoint[];
-  initialChartSource: 'coingecko' | 'simulated';
+  initialChartSource: ChartSource;
 }
 
 export function TokenDetailClient({
@@ -53,23 +58,26 @@ export function TokenDetailClient({
     getTokenById,
     wsConnected,
     currency,
+    usdToVndRate,
     formatPrice,
     portfolio,
+    alerts,
     isWatchlisted,
     toggleWatchlist,
+    addPriceAlert,
+    removePriceAlert,
     executeTrade,
   } = useMarketPortfolio();
 
   const token = getTokenById(initialToken.id) ?? initialToken;
   const starred = isWatchlisted(token.id);
   const holding = portfolio.valuations.find((v) => v.tokenId === token.id);
+  const tokenAlerts = alerts.filter((a) => a.tokenId === token.id);
 
   // Chart state
   const [timeframe, setTimeframe] = useState<ChartTimeframe>('7');
   const [points, setPoints] = useState<ChartPoint[]>(initialPoints);
-  const [chartSource, setChartSource] = useState<'coingecko' | 'simulated'>(
-    initialChartSource
-  );
+  const [chartSource, setChartSource] = useState<ChartSource>(initialChartSource);
   const [loadingChart, setLoadingChart] = useState(false);
   const requestIdRef = useRef(0);
 
@@ -80,6 +88,13 @@ export function TokenDetailClient({
     type: 'success' | 'error';
     message: string;
   } | null>(null);
+
+  // Live Price Alert form state
+  const [alertCondition, setAlertCondition] = useState<AlertCondition>('above');
+  const [alertTargetInput, setAlertTargetInput] = useState(() =>
+    (initialToken.price * 1.03).toFixed(initialToken.price < 1 ? 4 : 2)
+  );
+  const [alertFeedback, setAlertFeedback] = useState<string | null>(null);
 
   const handleTimeframeChange = async (nextTf: ChartTimeframe) => {
     setTimeframe(nextTf);
@@ -101,7 +116,7 @@ export function TokenDetailClient({
       if (!res.ok) return;
       const json = (await res.json()) as {
         points?: ChartPoint[];
-        source?: 'coingecko' | 'simulated';
+        source?: ChartSource;
       };
       if (
         requestIdRef.current === reqId &&
@@ -144,11 +159,38 @@ export function TokenDetailClient({
     () =>
       points.map((pt) => ({
         label: pt.label,
-        price: Number(convertUsd(pt.price, currency).toFixed(currency === 'VND' ? 0 : 4)),
+        price: Number(
+          convertUsd(pt.price, currency, usdToVndRate).toFixed(
+            currency === 'VND' ? 0 : 4
+          )
+        ),
         priceUsd: pt.price,
       })),
-    [points, currency]
+    [points, currency, usdToVndRate]
   );
+
+  const rangePosition = calculateRangePosition(
+    token.price,
+    token.low24h,
+    token.high24h
+  );
+
+  const handleCreateAlert = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = Number(alertTargetInput);
+    const res = addPriceAlert({
+      tokenId: token.id,
+      condition: alertCondition,
+      targetPriceUsd: target,
+    });
+    if (!res.ok) {
+      setAlertFeedback(res.error ?? 'Could not create alert.');
+      return;
+    }
+    setAlertFeedback(
+      `Alert set: notify when ${token.symbol} moves ${alertCondition} ${formatPrice(target)}.`
+    );
+  };
 
   const amountUsd = Math.max(0, Number(amountInput) || 0);
   const tradeSummary = useMemo(
@@ -421,8 +463,42 @@ export function TokenDetailClient({
                   Chart source:{' '}
                   {chartSource === 'coingecko'
                     ? 'CoinGecko Market API'
-                    : 'Modelled Live Curve'}
+                    : chartSource === 'binance'
+                      ? 'Binance Market API'
+                      : 'Modelled Live Curve'}
                 </span>
+              </div>
+
+              {/* 24H Intraday Range Bar */}
+              <div className="mt-4 rounded-2xl border border-white/8 bg-canvas/55 px-4 py-3">
+                <div className="tabular-nums flex items-center justify-between text-[11px] text-ink-subtle">
+                  <span>
+                    24H Low:{' '}
+                    <strong className="text-white">
+                      {formatPrice(token.low24h)}
+                    </strong>
+                  </span>
+                  <span className="font-semibold uppercase tracking-wider text-blue-300">
+                    24H Range
+                  </span>
+                  <span>
+                    24H High:{' '}
+                    <strong className="text-white">
+                      {formatPrice(token.high24h)}
+                    </strong>
+                  </span>
+                </div>
+                <div className="relative mt-2 h-1.5 w-full rounded-full bg-surface-elevated">
+                  <div
+                    className="h-full rounded-full bg-brand"
+                    style={{ width: `${rangePosition}%` }}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-canvas bg-white shadow"
+                    style={{ left: `${rangePosition}%` }}
+                  />
+                </div>
               </div>
             </div>
 
@@ -517,17 +593,49 @@ export function TokenDetailClient({
             </div>
           </div>
 
-          {/* Right 4 Cols: Instant Paper Trade Simulator */}
+          {/* Right 4 Cols: Instant Paper Trade Simulator + Live Price Alert */}
           <div className="lg:col-span-4">
-            <div className="ff-card sticky top-28 p-6 md:p-7">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
-                  Paper Trading
-                </p>
-                <h2 className="mt-1.5 text-xl font-bold text-white">
-                  Trade {token.symbol}
-                </h2>
-              </div>
+            <div className="sticky top-28 space-y-6">
+              <div className="ff-card p-6 md:p-7">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-[0.1em] text-ink-subtle">
+                    Paper Trading
+                  </p>
+                  <h2 className="mt-1.5 text-xl font-bold text-white">
+                    Trade {token.symbol}
+                  </h2>
+                </div>
+
+                {/* Live Position Snapshot when user holds this asset */}
+                {holding ? (
+                  <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-brand/35 bg-canvas/75 px-4 py-3 text-xs">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-300">
+                        Your Position
+                      </p>
+                      <p className="tabular-nums mt-0.5 truncate font-bold text-white">
+                        {holding.quantity.toFixed(token.price > 100 ? 5 : 3)}{' '}
+                        {token.symbol}
+                      </p>
+                    </div>
+                    <div className="tabular-nums shrink-0 text-right">
+                      <p className="font-bold text-white">
+                        {formatPrice(holding.marketValueUsd)}
+                      </p>
+                      <p
+                        className={cn(
+                          'mt-0.5 font-semibold',
+                          holding.unrealizedPnlUsd >= 0
+                            ? 'text-emerald-400'
+                            : 'text-rose-400'
+                        )}
+                      >
+                        {holding.unrealizedPnlUsd >= 0 ? '+' : ''}
+                        {holding.unrealizedPnlPercent.toFixed(2)}% PnL
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
 
               {/* Buy / Sell Tabs */}
               <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-full bg-canvas p-1.5">
@@ -699,13 +807,116 @@ export function TokenDetailClient({
                 </div>
               ) : null}
 
-              <div className="mt-5 border-t border-white/10 pt-4 text-center">
-                <Link
-                  href="/portfolio"
-                  className="text-xs font-bold uppercase tracking-widest text-blue-300 transition-colors hover:text-white"
-                >
-                  Open Full Portfolio Workspace →
-                </Link>
+                <div className="mt-5 border-t border-white/10 pt-4 text-center">
+                  <Link
+                    href="/portfolio"
+                    className="text-xs font-bold uppercase tracking-widest text-blue-300 transition-colors hover:text-white"
+                  >
+                    Open Full Portfolio Workspace →
+                  </Link>
+                </div>
+              </div>
+
+              {/* Live WebSocket Price Alert Card */}
+              <div className="ff-card p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-2 text-base font-bold text-white">
+                    <Bell className="h-4 w-4 text-blue-300" />
+                    Price Alert
+                  </h3>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+                    Live Trigger
+                  </span>
+                </div>
+
+                <form onSubmit={handleCreateAlert} className="mt-4 space-y-3">
+                  <div className="grid grid-cols-2 gap-1.5 rounded-full bg-canvas p-1">
+                    {(['above', 'below'] as const).map((cond) => (
+                      <button
+                        key={cond}
+                        type="button"
+                        onClick={() => {
+                          setAlertCondition(cond);
+                          setAlertFeedback(null);
+                        }}
+                        className={cn(
+                          'rounded-full py-2 text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer',
+                          alertCondition === cond
+                            ? 'bg-brand text-white'
+                            : 'text-ink-muted hover:text-white'
+                        )}
+                      >
+                        Price {cond}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex gap-2">
+                    <div className="relative flex-1">
+                      <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-xs font-bold text-ink-subtle">
+                        $
+                      </span>
+                      <input
+                        type="number"
+                        step="any"
+                        min={0}
+                        aria-label={`Target price in USD for ${token.symbol}`}
+                        value={alertTargetInput}
+                        onChange={(e) => {
+                          setAlertTargetInput(e.target.value);
+                          setAlertFeedback(null);
+                        }}
+                        className="tabular-nums h-11 w-full rounded-full border border-white/12 bg-canvas pr-3 pl-7 text-sm font-bold text-white outline-none focus:border-brand"
+                      />
+                    </div>
+                    <button
+                      type="submit"
+                      className="h-11 shrink-0 rounded-full bg-white/10 px-4 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-brand cursor-pointer"
+                    >
+                      Set Alert
+                    </button>
+                  </div>
+                  {currency === 'VND' && Number(alertTargetInput) > 0 ? (
+                    <p className="tabular-nums text-[11px] text-ink-subtle">
+                      Target in USD ≈ {formatPrice(Number(alertTargetInput))}
+                    </p>
+                  ) : null}
+                </form>
+
+                {alertFeedback ? (
+                  <p role="status" className="mt-3 text-xs text-blue-200">
+                    {alertFeedback}
+                  </p>
+                ) : null}
+
+                {tokenAlerts.length > 0 ? (
+                  <ul className="mt-4 space-y-2 border-t border-white/10 pt-3">
+                    {tokenAlerts.map((alert) => (
+                      <li
+                        key={alert.id}
+                        className="flex items-center justify-between gap-2 rounded-xl bg-canvas/65 px-3 py-2 text-xs"
+                      >
+                        <span className="tabular-nums text-white">
+                          {alert.condition === 'above' ? '≥' : '≤'}{' '}
+                          <strong>{formatPrice(alert.targetPriceUsd)}</strong>
+                          {alert.triggeredAt ? (
+                            <span className="ml-2 text-[10px] font-bold uppercase text-emerald-400">
+                              Triggered
+                            </span>
+                          ) : null}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removePriceAlert(alert.id)}
+                          aria-label="Delete price alert"
+                          className="text-ink-subtle transition-colors hover:text-rose-300 cursor-pointer"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </div>
           </div>
