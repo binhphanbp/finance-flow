@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { POST as postContact } from '@/app/api/contact/route';
 import { POST as postNewsletter } from '@/app/api/newsletter/route';
+import { GET as getMarket } from '@/app/api/market/route';
 import { GET as getTokenChart } from '@/app/api/market/[id]/chart/route';
 import { resetRateLimits } from '@/lib/rate-limit';
 
@@ -88,5 +89,57 @@ describe('API Route Handlers', () => {
     const data = (await btcRes.json()) as { points: { price: number }[] };
     expect(Array.isArray(data.points)).toBe(true);
     expect(data.points.length).toBeGreaterThan(10);
+
+    // Invalid days parameter safely clamps to default 7-day curve
+    const invalidDaysRes = await getTokenChart(
+      new Request('http://localhost/api/market/ethereum/chart?days=9999'),
+      { params: Promise.resolve({ id: 'ethereum' }) }
+    );
+    expect(invalidDaysRes.status).toBe(200);
+    const clampedData = (await invalidDaysRes.json()) as {
+      timeframe: string;
+      points: unknown[];
+    };
+    expect(clampedData.timeframe).toBe('7');
+    expect(clampedData.points.length).toBeGreaterThan(10);
+  });
+
+  it('GET /api/market returns full tracked asset catalog with valid prices', async () => {
+    const res = await getMarket();
+    expect(res.status).toBe(200);
+    const json = (await res.json()) as {
+      source: string;
+      tokens: { id: string; symbol: string; price: number }[];
+    };
+    expect(Array.isArray(json.tokens)).toBe(true);
+    expect(json.tokens.length).toBe(18);
+    expect(json.tokens.every((t) => Number.isFinite(t.price) && t.price > 0)).toBe(true);
+  });
+
+  it('POST /api/contact handles malformed JSON gracefully and POST /api/newsletter enforces rate limit', async () => {
+    const malformedRes = await postContact(
+      new Request('http://localhost/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.9' },
+        body: '{invalid-json',
+      })
+    );
+    expect(malformedRes.status).toBe(400);
+
+    const makeSubReq = () =>
+      new Request('http://localhost/api/newsletter', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': '10.0.0.10' },
+        body: JSON.stringify({ email: 'investor@financeflow.io' }),
+      });
+
+    for (let i = 0; i < 5; i++) {
+      const okRes = await postNewsletter(makeSubReq());
+      expect(okRes.status).toBe(200);
+    }
+
+    const limitedRes = await postNewsletter(makeSubReq());
+    expect(limitedRes.status).toBe(429);
+    expect(limitedRes.headers.get('Retry-After')).toBeTruthy();
   });
 });

@@ -603,6 +603,11 @@ export function TokenDetailClient({
                       USD
                     </span>
                   </div>
+                  {currency === 'VND' && amountUsd > 0 ? (
+                    <p className="tabular-nums mt-1.5 text-right text-[11px] text-ink-subtle">
+                      ≈ {formatPrice(amountUsd)}
+                    </p>
+                  ) : null}
 
                   {/* Quick percentage pills */}
                   <div className="mt-3 grid grid-cols-4 gap-2">

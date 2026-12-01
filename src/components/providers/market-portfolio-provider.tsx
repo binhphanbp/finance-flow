@@ -84,11 +84,10 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
     },
   ];
 
-  const now = Date.now();
   const transactions: TradeTransaction[] = [
     {
       id: 'tx-seed-1',
-      timestamp: new Date(now - 1000 * 60 * 60 * 52).toISOString(),
+      timestamp: '2026-05-10T09:15:00.000Z',
       side: 'buy',
       tokenId: 'bitcoin',
       symbol: 'BTC',
@@ -100,7 +99,7 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
     },
     {
       id: 'tx-seed-2',
-      timestamp: new Date(now - 1000 * 60 * 60 * 28).toISOString(),
+      timestamp: '2026-05-12T14:30:00.000Z',
       side: 'buy',
       tokenId: 'ethereum',
       symbol: 'ETH',
@@ -112,7 +111,7 @@ function createInitialPortfolio(seedTokens: TokenItem[]): PersistedPortfolio {
     },
     {
       id: 'tx-seed-3',
-      timestamp: new Date(now - 1000 * 60 * 60 * 9).toISOString(),
+      timestamp: '2026-05-14T08:45:00.000Z',
       side: 'buy',
       tokenId: 'solana',
       symbol: 'SOL',
@@ -299,9 +298,10 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
   // Fetch live market snapshot from our cached API route
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
     async function loadSnapshot() {
       try {
-        const res = await fetch('/api/market');
+        const res = await fetch('/api/market', { signal: controller.signal });
         if (!res.ok) return;
         const data = (await res.json()) as {
           tokens?: TokenItem[];
@@ -323,6 +323,7 @@ export function MarketPortfolioProvider({ children }: { children: ReactNode }) {
     const poll = window.setInterval(loadSnapshot, 60_000);
     return () => {
       active = false;
+      controller.abort();
       window.clearInterval(poll);
     };
   }, []);

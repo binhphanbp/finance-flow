@@ -20,7 +20,7 @@ export default function NotFound() {
 
       <div className="ff-container">
         <div className="mx-auto max-w-[560px] text-center">
-          <p className="text-[120px] leading-none font-bold tracking-tight text-brand drop-shadow-[0_12px_45px_rgba(3,40,238,0.55)] md:text-[180px]">
+          <p className="text-[120px] leading-none font-bold tracking-tight text-brand md:text-[180px]">
             404
           </p>
           <h1 className="ff-h2 mt-5 text-white">Page Not Found</h1>
@@ -29,8 +29,8 @@ export default function NotFound() {
             try again, or head back to explore FinanceFlow.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
-            <LinkButton href="/pricing" className="w-full sm:w-auto">
-              View Pricing
+            <LinkButton href="/tokens" className="w-full sm:w-auto">
+              Explore Markets
             </LinkButton>
             <LinkButton
               href="/"

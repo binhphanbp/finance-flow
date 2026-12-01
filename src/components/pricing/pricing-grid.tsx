@@ -51,6 +51,10 @@ export function PricingGrid() {
         {PRICING_TIERS.map((tier, idx) => {
           const price = annual ? tier.annualPrice : tier.monthlyPrice;
           const isTabletSpan = idx === 2;
+          const ctaHref =
+            annual && tier.ctaHref.startsWith('/contact')
+              ? `${tier.ctaHref}&billing=annual`
+              : tier.ctaHref;
 
           return (
             <StaggerItem
@@ -109,7 +113,7 @@ export function PricingGrid() {
 
                   {isTabletSpan ? (
                     <div className="mt-8 hidden md:block lg:hidden">
-                      <LinkButton href={tier.ctaHref} className="w-full">
+                      <LinkButton href={ctaHref} className="w-full">
                         {tier.ctaLabel}
                       </LinkButton>
                     </div>
@@ -148,7 +152,7 @@ export function PricingGrid() {
                     isTabletSpan && 'md:hidden lg:block lg:w-full'
                   )}
                 >
-                  <LinkButton href={tier.ctaHref} className="w-full">
+                  <LinkButton href={ctaHref} className="w-full">
                     {tier.ctaLabel}
                   </LinkButton>
                 </div>

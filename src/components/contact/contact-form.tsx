@@ -9,15 +9,27 @@ import { contactSchema, type ContactInput } from '@/lib/schemas';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
-const PLAN_SUBJECTS: Record<string, string> = {
-  starter: 'Question about the Starter Plan ($0/mo)',
-  pro: 'Inquiry about the Pro Plan ($29/mo)',
-  institutional: 'Inquiry about the Institutional Plan ($99/mo)',
-};
+function getPlanSubject(plan: string, billing: string): string {
+  const isAnnual = billing === 'annual';
+  if (plan === 'starter') return 'Question about the Starter Plan ($0/mo)';
+  if (plan === 'pro') {
+    return isAnnual
+      ? 'Inquiry about the Pro Plan ($23/mo, billed annually)'
+      : 'Inquiry about the Pro Plan ($29/mo)';
+  }
+  if (plan === 'institutional') {
+    return isAnnual
+      ? 'Inquiry about the Institutional Plan ($79/mo, billed annually)'
+      : 'Inquiry about the Institutional Plan ($99/mo)';
+  }
+  return '';
+}
 
 export function ContactForm() {
   const searchParams = useSearchParams();
   const planParam = searchParams.get('plan')?.toLowerCase() ?? '';
+  const billingParam = searchParams.get('billing')?.toLowerCase() ?? 'monthly';
+  const prefillSubject = getPlanSubject(planParam, billingParam);
 
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -34,16 +46,16 @@ export function ContactForm() {
       fullname: '',
       email: '',
       company: '',
-      subject: PLAN_SUBJECTS[planParam] ?? '',
+      subject: prefillSubject,
       message: '',
     },
   });
 
   useEffect(() => {
-    if (planParam && PLAN_SUBJECTS[planParam]) {
-      setValue('subject', PLAN_SUBJECTS[planParam]);
+    if (prefillSubject) {
+      setValue('subject', prefillSubject);
     }
-  }, [planParam, setValue]);
+  }, [prefillSubject, setValue]);
 
   const onSubmit = async (data: ContactInput) => {
     setServerError(null);

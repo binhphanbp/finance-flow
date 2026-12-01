@@ -274,17 +274,20 @@ export function formatChartLabel(timestamp: number, timeframe: ChartTimeframe): 
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
+      timeZone: 'UTC',
     });
   }
   if (timeframe === '7' || timeframe === '30') {
     return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC',
     });
   }
   return date.toLocaleDateString('en-US', {
     month: 'short',
     year: '2-digit',
+    timeZone: 'UTC',
   });
 }
 

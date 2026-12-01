@@ -343,11 +343,11 @@ export function PortfolioDashboard() {
 
             {/* Open Positions Table */}
             <div className="ff-card p-6 md:p-8">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-bold text-white">Your Holdings</h2>
                 <Link
                   href="/tokens"
-                  className="text-xs font-bold uppercase tracking-widest text-blue-300 hover:text-white"
+                  className="shrink-0 whitespace-nowrap text-xs font-bold uppercase tracking-widest text-blue-300 hover:text-white"
                 >
                   Browse Markets →
                 </Link>
@@ -437,13 +437,13 @@ export function PortfolioDashboard() {
           <div className="space-y-8 lg:col-span-5">
             {/* Quick Trade Ticket */}
             <div ref={quickOrderRef} className="ff-card p-6 md:p-8 scroll-mt-24">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-3">
                 <h2 className="text-xl font-bold text-white">
                   Quick Order
                 </h2>
                 <Link
                   href={`/tokens/${selectedToken.id}`}
-                  className="text-xs font-bold text-blue-300 hover:text-white"
+                  className="shrink-0 whitespace-nowrap text-xs font-bold text-blue-300 hover:text-white"
                 >
                   Open Chart →
                 </Link>
@@ -499,32 +499,50 @@ export function PortfolioDashboard() {
                 </div>
 
                 <div>
-                  <div className="mb-2 flex items-center justify-between text-xs">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-1 text-xs">
                     <label
                       htmlFor="portfolio-amount"
                       className="font-bold uppercase tracking-wider text-ink-subtle"
                     >
-                      Amount (USD Base)
+                      Amount (USD)
                     </label>
-                    <span className="text-ink-muted">
+                    <span className="tabular-nums text-ink-muted">
                       Avail:{' '}
                       <strong className="text-white">
-                        {formatPrice(maxOrderUsd)}
+                        ${maxOrderUsd.toFixed(2)}
                       </strong>
+                      {currency === 'VND' ? (
+                        <span className="ml-1 text-[11px] text-ink-subtle">
+                          (≈ {formatPrice(maxOrderUsd, { compact: true })})
+                        </span>
+                      ) : null}
                     </span>
                   </div>
-                  <input
-                    id="portfolio-amount"
-                    type="number"
-                    min={0}
-                    step="any"
-                    value={amountInput}
-                    onChange={(e) => {
-                      setAmountInput(e.target.value);
-                      setFeedback(null);
-                    }}
-                    className="h-[52px] w-full rounded-2xl border border-white/12 bg-canvas px-4 text-base font-bold text-white outline-none focus:border-brand"
-                  />
+                  <div className="relative">
+                    <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-base font-bold text-ink-subtle">
+                      $
+                    </span>
+                    <input
+                      id="portfolio-amount"
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={amountInput}
+                      onChange={(e) => {
+                        setAmountInput(e.target.value);
+                        setFeedback(null);
+                      }}
+                      className="tabular-nums h-[52px] w-full rounded-2xl border border-white/12 bg-canvas pr-16 pl-9 text-base font-bold text-white outline-none focus:border-brand"
+                    />
+                    <span className="pointer-events-none absolute top-1/2 right-4 -translate-y-1/2 text-xs font-bold text-ink-subtle">
+                      USD
+                    </span>
+                  </div>
+                  {currency === 'VND' && amountUsd > 0 ? (
+                    <p className="tabular-nums mt-1.5 text-right text-[11px] text-ink-subtle">
+                      ≈ {formatPrice(amountUsd)}
+                    </p>
+                  ) : null}
                   <div className="mt-2.5 grid grid-cols-4 gap-2">
                     {[0.25, 0.5, 0.75, 1].map((pct) => (
                       <button
@@ -627,7 +645,7 @@ export function PortfolioDashboard() {
                         </p>
                       </div>
                     </div>
-                    <div className="text-right">
+                    <div className="tabular-nums text-right">
                       <p className="font-bold text-white">
                         {formatPrice(tx.grossUsd)}
                       </p>
@@ -635,6 +653,7 @@ export function PortfolioDashboard() {
                         {new Date(tx.timestamp).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
+                          timeZone: 'UTC',
                         })}
                       </p>
                     </div>
@@ -648,14 +667,14 @@ export function PortfolioDashboard() {
         {/* Watchlist Strip */}
         {watchlistedTokens.length > 0 ? (
           <div className="mt-10 ff-card p-6 md:p-8">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="flex items-center gap-2 text-xl font-bold text-white">
                 <Star className="h-5 w-5 fill-amber-400 text-amber-400" />
                 Watchlist
               </h2>
               <Link
                 href="/tokens"
-                className="text-xs font-bold uppercase tracking-widest text-blue-300 hover:text-white"
+                className="shrink-0 whitespace-nowrap text-xs font-bold uppercase tracking-widest text-blue-300 hover:text-white"
               >
                 Manage Watchlist →
               </Link>

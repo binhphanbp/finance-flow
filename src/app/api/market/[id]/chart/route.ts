@@ -22,10 +22,13 @@ export async function GET(
 
   const result = await getTokenChartSeries(id, timeframe);
 
-  return NextResponse.json(result, {
-    status: 200,
-    headers: {
-      'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=300',
-    },
-  });
+  return NextResponse.json(
+    { ...result, timeframe },
+    {
+      status: 200,
+      headers: {
+        'Cache-Control': 'public, s-maxage=180, stale-while-revalidate=300',
+      },
+    }
+  );
 }
