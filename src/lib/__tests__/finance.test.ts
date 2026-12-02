@@ -185,4 +185,22 @@ describe('Portfolio CSV export generator', () => {
     expect(csv).toContain('TIMESTAMP_UTC,SIDE,ASSET,SYMBOL');
     expect(csv).toContain('2026-05-14T08:45:00.000Z,BUY,Bitcoin,BTC');
   });
+
+  it('labels 1Y and 3Y staking schedules accurately as M12 and M36 without rounding drift', () => {
+    const oneYear = calculateStakingProjection({
+      principalUsd: 10000,
+      apyPercent: 6,
+      days: 365,
+      compoundDaily: true,
+    });
+    expect(oneYear.schedule[oneYear.schedule.length - 1]?.label).toBe('M12');
+
+    const threeYear = calculateStakingProjection({
+      principalUsd: 10000,
+      apyPercent: 6,
+      days: 1095,
+      compoundDaily: true,
+    });
+    expect(threeYear.schedule[threeYear.schedule.length - 1]?.label).toBe('M36');
+  });
 });

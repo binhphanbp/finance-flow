@@ -25,6 +25,7 @@ const DURATIONS = [
 ] as const;
 
 const PRESET_AMOUNTS = [1000, 5000, 10000, 50000] as const;
+const VND_STAKING_PRESETS_MILLION = [25, 100, 250, 1000] as const;
 
 export function StakingCalculatorSection() {
   const { currency, usdToVndRate, formatPrice } = useMarketPortfolio();
@@ -115,7 +116,7 @@ export function StakingCalculatorSection() {
                           </div>
                           <span
                             className={cn(
-                              'mt-1 truncate text-[12px]',
+                              'mt-1 w-full truncate text-[12px]',
                               active ? 'text-white/75' : 'text-ink-subtle'
                             )}
                           >
@@ -150,21 +151,43 @@ export function StakingCalculatorSection() {
                     className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-canvas accent-brand"
                   />
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {PRESET_AMOUNTS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setPrincipalUsd(preset)}
-                        className={cn(
-                          'tabular-nums rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
-                          principalUsd === preset
-                            ? 'bg-white text-brand'
-                            : 'bg-canvas/70 text-ink-muted hover:text-white'
-                        )}
-                      >
-                        ${(preset / 1000).toFixed(0)}K
-                      </button>
-                    ))}
+                    {currency === 'VND'
+                      ? VND_STAKING_PRESETS_MILLION.map((mil) => {
+                          const usdVal = Number(
+                            ((mil * 1_000_000) / usdToVndRate).toFixed(6)
+                          );
+                          const active = Math.abs(principalUsd - usdVal) < 25;
+                          return (
+                            <button
+                              key={mil}
+                              type="button"
+                              onClick={() => setPrincipalUsd(usdVal)}
+                              className={cn(
+                                'tabular-nums rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                                active
+                                  ? 'bg-white text-brand'
+                                  : 'bg-canvas/70 text-ink-muted hover:text-white'
+                              )}
+                            >
+                              {mil >= 1000 ? `${mil / 1000}B ₫` : `${mil}M ₫`}
+                            </button>
+                          );
+                        })
+                      : PRESET_AMOUNTS.map((preset) => (
+                          <button
+                            key={preset}
+                            type="button"
+                            onClick={() => setPrincipalUsd(preset)}
+                            className={cn(
+                              'tabular-nums rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer',
+                              Math.abs(principalUsd - preset) < 5
+                                ? 'bg-white text-brand'
+                                : 'bg-canvas/70 text-ink-muted hover:text-white'
+                            )}
+                          >
+                            ${(preset / 1000).toFixed(0)}K
+                          </button>
+                        ))}
                   </div>
                 </div>
 

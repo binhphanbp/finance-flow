@@ -233,10 +233,15 @@ export function DcaBacktestLab({
               Avg Entry Price
             </span>
             <p className="tabular-nums mt-2 truncate text-xl font-bold text-white sm:text-2xl xl:text-3xl">
-              {formatPrice(result.avgEntryPriceUsd)}
+              {formatPrice(result.avgEntryPriceUsd, {
+                compact: currency === 'VND',
+              })}
             </p>
             <p className="tabular-nums mt-1 truncate text-[11px] text-ink-subtle sm:text-xs">
-              Spot: {formatPrice(result.currentSpotUsd)}
+              Close:{' '}
+              {formatPrice(result.currentSpotUsd, {
+                compact: currency === 'VND',
+              })}
             </p>
           </div>
 

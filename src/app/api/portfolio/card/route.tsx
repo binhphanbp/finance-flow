@@ -43,17 +43,21 @@ export async function GET(request: Request) {
 
   const data = parsed.data;
   const positive = data.pnl >= 0;
-  const equityLabel = formatMoney(data.equity, data.currency, {
-    compact: data.currency === 'VND',
-    usdToVndRate: data.fx,
-  });
-  const pnlLabel = `${positive ? '+' : ''}${formatMoney(
-    data.pnl,
-    data.currency,
-    {
+  // Satori's bundled sans subset lacks U+20AB (₫), so render crisp ASCII "VND" in PNG cards
+  const sanitizeOgMoney = (formatted: string) =>
+    data.currency === 'VND' ? formatted.replace(/₫/g, 'VND') : formatted;
+
+  const equityLabel = sanitizeOgMoney(
+    formatMoney(data.equity, data.currency, {
       compact: data.currency === 'VND',
       usdToVndRate: data.fx,
-    }
+    })
+  );
+  const pnlLabel = `${positive ? '+' : ''}${sanitizeOgMoney(
+    formatMoney(data.pnl, data.currency, {
+      compact: data.currency === 'VND',
+      usdToVndRate: data.fx,
+    })
   )}`;
 
   return new ImageResponse(

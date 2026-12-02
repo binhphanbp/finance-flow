@@ -325,7 +325,8 @@ export function TokensTable() {
             onClick={() => handleSort('marketCap')}
             className="inline-flex items-center gap-1.5 whitespace-nowrap uppercase hover:text-white cursor-pointer"
           >
-            Market Cap
+            <span className="xl:hidden">MCap</span>
+            <span className="hidden xl:inline">Market Cap</span>
             <ArrowUpDown className="h-3.5 w-3.5" />
           </button>
         </div>

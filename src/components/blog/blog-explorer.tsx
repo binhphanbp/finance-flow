@@ -53,7 +53,8 @@ export function BlogExplorer({ posts }: { posts: BlogPost[] }) {
             <div className="relative w-full sm:w-60">
               <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
               <input
-                type="search"
+                type="text"
+                role="searchbox"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);

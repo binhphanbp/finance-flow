@@ -11,16 +11,16 @@ import { cn } from '@/lib/utils';
 
 function getPlanSubject(plan: string, billing: string): string {
   const isAnnual = billing === 'annual';
-  if (plan === 'starter') return 'Starter Plan Inquiry ($0/mo)';
+  if (plan === 'starter') return 'Starter Plan ($0/mo)';
   if (plan === 'pro') {
     return isAnnual
-      ? 'Pro Plan Inquiry ($23/mo, Annual)'
-      : 'Pro Plan Inquiry ($29/mo)';
+      ? 'Pro Plan ($23/mo, Annual)'
+      : 'Pro Plan ($29/mo)';
   }
   if (plan === 'institutional') {
     return isAnnual
-      ? 'Institutional Plan ($79/mo, Annual)'
-      : 'Institutional Plan ($99/mo)';
+      ? 'Institutional ($79/mo, Annual)'
+      : 'Institutional ($99/mo)';
   }
   return '';
 }
@@ -197,7 +197,7 @@ export function ContactForm() {
             aria-invalid={Boolean(errors.subject)}
             {...register('subject')}
             className={cn(
-              'h-[64px] w-full rounded-full border bg-surface px-6 text-[16px] text-white placeholder:text-white/50 outline-none transition-colors',
+              'h-[64px] w-full rounded-full border bg-surface px-5 text-[15px] text-white placeholder:text-white/50 outline-none transition-colors xl:px-6 xl:text-[16px]',
               errors.subject
                 ? 'border-danger'
                 : 'border-white/10 hover:border-white/40 focus:border-brand'

@@ -123,9 +123,7 @@ export function calculateStakingProjection({
     const label =
       safeDays <= 90
         ? `Day ${day}`
-        : safeDays <= 365
-          ? `M${Math.round(day / 30)}`
-          : `M${Math.round(day / 30)}`;
+        : `M${Math.max(1, Math.round((day / 365) * 12))}`;
     return {
       step: i,
       label: i === 0 ? 'Start' : label,

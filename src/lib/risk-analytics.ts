@@ -284,7 +284,7 @@ export function computeRiskAnalytics(
     if (winRatePercent >= 55) {
       score += 6;
       strengths.push(
-        `Positive closed-trade discipline with ${winRatePercent}% Win Rate across ${closedSells.length} exits.`
+        `Positive closed-trade discipline with ${winRatePercent}% Win Rate across ${closedSells.length} ${closedSells.length === 1 ? 'exit' : 'exits'}.`
       );
     } else if (closedSells.length >= 2) {
       score -= 6;

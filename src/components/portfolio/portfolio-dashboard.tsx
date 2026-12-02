@@ -465,7 +465,7 @@ export function PortfolioDashboard() {
             </p>
             <p className="tabular-nums mt-1 truncate text-[11px] text-ink-subtle sm:mt-1.5 sm:text-xs">
               {reservedCashUsd > 0
-                ? `${formatPrice(reservedCashUsd, { compact: true })} reserved in orders`
+                ? `${formatPrice(reservedCashUsd, { compact: true })} reserved`
                 : 'Ready buying power'}
             </p>
           </div>

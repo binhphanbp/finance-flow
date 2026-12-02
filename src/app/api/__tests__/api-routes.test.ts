@@ -242,5 +242,13 @@ describe('API Route Handlers', () => {
     );
     expect(numericWinRateRes.status).toBe(200);
     expect(numericWinRateRes.headers.get('content-type')).toContain('image/png');
+
+    const vndCardRes = await getPerformanceCard(
+      new Request(
+        'http://localhost/api/portfolio/card?equity=10420&pnl=420&pnlPct=4.2&winRate=66.7&topAsset=BTC&grade=A&currency=VND&fx=25850'
+      )
+    );
+    expect(vndCardRes.status).toBe(200);
+    expect(vndCardRes.headers.get('content-type')).toContain('image/png');
   });
 });
